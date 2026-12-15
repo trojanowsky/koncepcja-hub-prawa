@@ -6,7 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makePerson, bakePerson, randomLook, plantGeo, furnitureGeo, PERSON_MAT, PLANT_MAT } from './people.js?v=12';
+import { makePerson, bakePerson, randomLook, plantGeo, furnitureGeo, tint as tintGeo, PERSON_MAT, PLANT_MAT } from './people.js?v=12';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -17,7 +17,7 @@ export const KEYS = [
   { id: 'fasada',     pos: [36, 7.5, 46],    tgt: [0, 8.5, 0] },
   { id: 'o-nas',      pos: [-17, 4.2, 21],   tgt: [2, 8, 0] },
   { via: true,        pos: [0, 2.8, 8.5],    tgt: [0, 2.7, 0] },
-  { id: 'hol',        pos: [0, 3.3, -2.6],   tgt: [0, 3.4, -11] },
+  { id: 'hol',        pos: [0, 3.3, -2.6],   tgt: [1.3, 3.2, -11] },
   { id: 'gabinet',    pos: [-10, 2.9, -5.6], tgt: [-20.5, 1.5, -9.2] },
   { via: true,        pos: [-10, 3.2, -14],  tgt: [-15, 2.6, -28] },
   { id: 'wydarzenia', pos: [-10, 3.7, -22.6], tgt: [-17, 2.6, -36] },
@@ -34,7 +34,7 @@ export const KEY_INDEX = Object.fromEntries(KEYS.map((k, i) => [k.id, i]).filter
 /* ---------- Punkty do kliknięcia ---------- */
 export const HOTSPOTS = [
   { id: 'drzwi',     key: 0.5, pos: [0, 3.0, 1.8],      label: 'Wejdź do środka',          inside: false },
-  { id: 'studenci',  key: 3,   pos: [0, 2.75, -19.2],   label: 'Dla studentów',            inside: true },
+  { id: 'studenci',  key: 3,   pos: [5.0, 2.75, -19.2],   label: 'Dla studentów',            inside: true },
   { id: 'publikacje', key: 4,  pos: [-31.2, 3.4, -11.6], label: 'Publikacje i ekspertyzy',  inside: true },
   { id: 'bosiacki',  key: 4,   pos: [-21.6, 1.85, -9],  label: 'Prof. Adam Bosiacki',      inside: true },
   { id: 'kalendarz', key: 6,   pos: [-22.4, 6.0, -41.6],  label: 'Kalendarz wydarzeń',       inside: true },
@@ -567,6 +567,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const stand = (x, z, ry, look) => { const q = makePerson(look || randomLook(RI), { shadows: !mobile }); q.root.position.set(x, 0, z); q.root.rotation.y = ry; inside.add(q.root); return q; };
   const addPlantIn = (kind, x, z, sc = 1, y = 0) => { const m = new THREE.Mesh(plantGeo(kind, RI), PLANT_MAT); m.position.set(x, y, z); m.scale.setScalar(sc); m.rotation.y = RI() * 6; m.castShadow = !mobile && kind !== 'hanging'; inside.add(m); return m; };
   const LAPTOP = furnitureGeo('laptop'), CUP = furnitureGeo('cup');
+  const Q2 = new Parts();
   const thing = (geo, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, PERSON_MAT); m.position.set(x, y, z); m.rotation.y = ry; inside.add(m); return m; };
   const seated = [];
 
@@ -586,10 +587,29 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const VAR = mobile ? 3 : 6;
   for (let k = 0; k < VAR; k++) {
     const list = audience.filter((_, i) => i % VAR === k);
-    const im = new THREE.InstancedMesh(bakePerson(randomLook(RS), q => { q.sit(); q.arms.forEach(a => { a.rotation.x = -0.35; }); q.elbows.forEach(e => { e.rotation.x = -1.2; }); }), PERSON_MAT, list.length); im.castShadow = !mobile;
+    const im = new THREE.InstancedMesh(bakePerson(randomLook(RS), q => q.sit()), PERSON_MAT, list.length); im.castShadow = !mobile;
     list.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, Math.PI + (RS() - 0.5) * 0.3, 0); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
     inside.add(im);
   }
+  // pulpity audytoryjne przed każdym rzędem (blat + ścianka czołowa) i rzeczy na pulpitach
+  for (const bx of [-27.6, -15.6]) for (let r = 0; r < 5; r++) {
+    const z = -34 + r * 2.4, cx = bx + 3.6;
+    Q2.box(M.wood, 8.6, 0.04, 0.42, cx, 0.74, z - 0.55);
+    Q2.box(M.fabric, 8.6, 0.5, 0.03, cx, 0.47, z - 0.77);
+    for (const ex of [-4.25, 4.25]) Q2.box(M.wood, 0.04, 0.72, 0.42, cx + ex, 0.36, z - 0.55);
+  }
+  Q2.build(inside);
+  const deskItems = [], NOTE = (() => { const g = []; const b = new THREE.BoxGeometry(0.3, 0.012, 0.22); b.translate(0, 0.006, 0); g.push(b); return g; })();
+  audience.forEach(([x, z], i) => {
+    const k = i % 3;
+    const geo = k === 2 ? furnitureGeo('cup') : k === 1 ? furnitureGeo('laptop') : null;
+    if (geo) { geo.rotateY(k === 1 ? Math.PI : 0); geo.translate(x + (k === 2 ? 0.25 : 0), 0.76, z - 0.52); deskItems.push(geo); }
+    if (k !== 1) {
+      const n = new THREE.BoxGeometry(0.28, 0.012, 0.2); n.translate(x - 0.05, 0.766, z - 0.5); deskItems.push(tintGeo(n, 0xfaf7f0));
+      const pen = new THREE.CylinderGeometry(0.006, 0.006, 0.14, 5); pen.rotateZ(Math.PI / 2); pen.rotateY(0.5); pen.translate(x + 0.08, 0.775, z - 0.48); deskItems.push(tintGeo(pen, 0x0b305a));
+    }
+  });
+  inside.add(new THREE.Mesh(mergeGeometries(deskItems), PERSON_MAT));
   const speaker = stand(-22.1, -38.9, 0.3, randomLook(RI, { shirt: 0xf1ece2, pants: 0x1f2430, suit: 0x0b305a, bag: null })); speaker.root.position.y = 0.45;
 
   // pracownia: stanowiska
@@ -632,7 +652,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     ['• koło naukowe', '• praktyki i staże', '• wolontariat przy', '   konferencjach', '• tematy prac', '   dyplomowych'].forEach((t, i) => g.fillText(t, 70, 480 + i * 46));
     g.fillStyle = '#d6a84e'; g.fillRect(70, 790, w - 140, 4);
   });
-  const kiosk = new THREE.Group(); kiosk.position.set(0, 0, -19.35); inside.add(kiosk);
+  const kiosk = new THREE.Group(); kiosk.position.set(5.0, 0, -19.35); kiosk.rotation.y = Math.atan2(-5.0, 16.75); inside.add(kiosk);
   const kb = new THREE.Mesh(furnitureGeo('kiosk'), PERSON_MAT); kb.castShadow = true; kiosk.add(kb);
   const ks = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 2.0), new THREE.MeshBasicMaterial({ map: kioskTex, toneMapped: false })); ks.position.set(0, 1.3, 0.065); kiosk.add(ks);
 
@@ -642,7 +662,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     ['leafy', 13.2, -14, 1], ['leafy', 30.8, -3.0, 1], ['tree', 30.8, -14.2, 0.9],
     ['tree', -27.8, -40.8, 1], ['tree', -8.2, -40.8, 1], ['leafy', -30.8, -21.2, 1.1],
     ['leafy', 5.0, -40.8, 1.1], ['tree', 30.8, -40.8, 1], ['leafy', 30.8, -21.2, 1.1], ['grass', 18, -41.4, 1.2],
-    ['leafy', 9.3, -1.0, 0.9], ['leafy', 1.4, -19.3, 0.8], ['grass', -1.7, -19.3, 0.8]]) addPlantIn(k, x, z, sc);
+    ['leafy', 9.3, -1.0, 0.9], ['leafy', 6.3, -19.5, 0.8], ['grass', 3.6, -19.4, 0.8]]) addPlantIn(k, x, z, sc);
   for (const x of [-26.2, -21.6, -17, -12.4, -7.8, 7.8, 12.4, 17, 21.6, 26.2]) addPlantIn('leafy', x, -0.55, 0.75);
   if (!mobile || true) {
     for (const sg of [-1, 1]) for (const z of [-3, -5.6, -8.2, -10.8, -13.4, -16]) addPlantIn('hanging', sg * 9.7, z, 1.1, 7.25);
@@ -662,7 +682,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   // rozmawiające pary (poza trasami spacerów)
   const talkers = [];
-  for (const [x, z, r] of [[-6.3, -17.6, 1.2], [-5.4, -17.1, -1.95], [4.5, -18.6, 1.4], [5.4, -18.8, -1.75]]) talkers.push(stand(x, z, r));
+  for (const [x, z, r] of [[-6.3, -17.6, 1.2], [-5.4, -17.1, -1.95], [7.0, -18.3, 1.4], [7.8, -18.8, -1.75]]) talkers.push(stand(x, z, r));
   // spacerujący: pierścień wokół rzeźby, elipsa holu i obchód rdzenia AI (każda trasa w jednym kierunku)
   const crowdIn = [];
   const nRing = mobile ? 2 : 3, nEll = mobile ? 3 : 5;

@@ -17,13 +17,13 @@ export const KEYS = [
   { id: 'fasada',     pos: [36, 7.5, 46],    tgt: [0, 8.5, 0] },
   { id: 'o-nas',      pos: [-17, 4.2, 21],   tgt: [2, 8, 0] },
   { via: true,        pos: [0, 2.8, 8.5],    tgt: [0, 2.7, 0] },
-  { id: 'hol',        pos: [0, 3.3, -2.6],   tgt: [1.3, 3.2, -11] },
+  { id: 'hol',        pos: [0, 3.3, -2.6],   tgt: [1.3, 3.2, -11], m: { pos: [0, 3.5, -1.9], tgt: [0, 3.0, -11] } },
   { id: 'gabinet',    pos: [-10, 2.9, -5.6], tgt: [-20.5, 1.5, -9.2] },
   { via: true,        pos: [-10, 3.2, -14],  tgt: [-15, 2.6, -28] },
   { id: 'wydarzenia', pos: [-10, 3.7, -22.6], tgt: [-17, 2.6, -36] },
   { via: true,        pos: [0, 3.4, -17.5],  tgt: [9, 2.9, -27] },
   { id: 'pracownia',  pos: [10, 3.7, -22.6], tgt: [18, 2.5, -31] },
-  { id: 'zespol',     pos: [14.4, 4.3, -14.1], tgt: [25.2, 0.8, -5.6] },
+  { id: 'zespol',     pos: [14.4, 4.3, -14.1], tgt: [25.2, 0.8, -5.6], m: { pos: [15.5, 6.5, -14.5], tgt: [23.9, 0.8, -7.9] } },
   { id: 'wspolpraca', pos: [0.6, 2.5, -8.5], tgt: [8.6, 1.5, -4.4] },
   { via: true,        pos: [0, 9, -9.5],     tgt: [0, 18, -11] },
   { via: true,        pos: [0, 24, -4],      tgt: [0, 25, -32] },
@@ -779,8 +779,9 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   }
 
   /* --------- Kamera i stan --------- */
-  const curPos = new THREE.CatmullRomCurve3(KEYS.map(k => new THREE.Vector3(...k.pos)), false, 'centripetal');
-  const curTgt = new THREE.CatmullRomCurve3(KEYS.map(k => new THREE.Vector3(...k.tgt)), false, 'centripetal');
+  const kp = k => (mobile && k.m ? k.m : k);
+  const curPos = new THREE.CatmullRomCurve3(KEYS.map(k => new THREE.Vector3(...kp(k).pos)), false, 'centripetal');
+  const curTgt = new THREE.CatmullRomCurve3(KEYS.map(k => new THREE.Vector3(...kp(k).tgt)), false, 'centripetal');
   const N = KEYS.length - 1;
   let uTarget = 0, uCur = 0, ptrX = 0, ptrY = 0, pX = 0, pY = 0, shift = { x: 0, y: 0 }, W = 1, Hh = 1;
   let isInside = null, running = true, still = false;

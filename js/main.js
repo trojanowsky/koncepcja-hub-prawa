@@ -218,7 +218,8 @@ function renderHotspots(list) {
     }
     if (h.visible) {
       el.removeAttribute('data-hidden');
-      el.classList.toggle('flip', h.x > window.innerWidth - 330);
+      const lw = el.offsetWidth || 180, W = window.innerWidth, rightRoom = W - (mqMobile.matches ? 12 : 70);
+      el.classList.toggle('flip', h.x + lw > rightRoom && h.x - lw > 8);
       el.lastChild.textContent = h.label;
       el.style.left = h.x + 'px'; el.style.top = h.y + 'px';
     } else el.setAttribute('data-hidden', '');

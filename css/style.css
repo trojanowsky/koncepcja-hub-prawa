@@ -126,7 +126,7 @@ main{position:relative;z-index:10}
 .row-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 
 .partner{display:flex;gap:16px;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
-.partner img{height:34px;width:auto}
+.partner img{height:44px;width:auto;background:var(--navy);padding:9px 12px;border-radius:10px;flex:none}
 .partner p{margin:0;font-size:.85rem}
 .partner b{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);margin-bottom:2px}
 

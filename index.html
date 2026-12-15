@@ -123,6 +123,7 @@
         <li><b>Edukacja</b> Szkolenia i podnoszenie kwalifikacji specjalistów</li>
         <li><b>Projekty</b> Granty krajowe i współpraca z rynkiem</li>
       </ul>
+      <div class="row-btns"><button class="btn btn-navy" data-open="tpl-studenci">Dla studentów</button></div>
     </div>
   </div>
 </section>
@@ -138,7 +139,7 @@
       </div>
       <p>Profesor nauk prawnych, Kierownik Katedry Historii Doktryn Polityczno-Prawnych WPiA UW i Redaktor Naczelny „Przeglądu Prawniczego UW”. Bada aksjologię prawa w dobie transformacji cyfrowej i prawne mechanizmy ochrony praw podstawowych przed skutkami automatyzacji.</p>
       <div class="chips"><span>150+ publikacji</span><span>Trier · Tübingen</span><span>King’s College London · LSE</span><span>Hoover Institution, Stanford</span></div>
-      <button class="btn btn-navy" data-open="tpl-bosiacki">Pełny biogram</button>
+      <div class="row-btns"><button class="btn btn-navy" data-open="tpl-bosiacki">Pełny biogram</button><button class="btn btn-line-dark" data-open="tpl-publikacje">Publikacje</button></div>
     </div>
   </div>
 </section>
@@ -337,6 +338,28 @@
   <div class="quiz" id="quiz"></div>
   <p class="fine">Wynik ma charakter orientacyjny i edukacyjny, nie stanowi porady prawnej. Ostateczna kwalifikacja wymaga analizy konkretnego systemu.</p>
 </template>
+<template id="tpl-studenci">
+  <p class="role">Dla studentów <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Dołącz do Centrum</h2>
+  <p>Szukasz miejsca, w którym prawo spotyka się z technologią? Centrum otwiera się na studentów i doktorantów.</p>
+  <div class="courses">
+    <div><span class="ev-type">Koło naukowe</span><p class="ev-t">Prawo i AI w praktyce</p><p class="ev-d">Spotkania, analizy orzeczeń i regulacji, debaty z praktykami.</p></div>
+    <div><span class="ev-type">Praktyki</span><p class="ev-t">Staże w projektach</p><p class="ev-d">Udział w projektach badawczych i ekspertyzach Centrum.</p></div>
+    <div><span class="ev-type">Wolontariat</span><p class="ev-t">Konferencje i seminaria</p><p class="ev-d">Organizacja wydarzeń i kontakt z ekspertami z branży.</p></div>
+  </div>
+  <p>Masz pomysł na pracę dyplomową z prawa nowych technologii? Napisz — pomożemy znaleźć temat i opiekuna.</p>
+  <a class="btn btn-navy" href="#kontakt" data-topic="Studenci i doktoranci" data-close>Napisz do nas</a>
+</template>
+<template id="tpl-publikacje">
+  <p class="role">Biblioteka <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Publikacje i ekspertyzy</h2>
+  <p>Miejsce na publikacje naukowe zespołu, raporty i opinie Centrum — z filtrami według tematu i autora.</p>
+  <ul class="events">
+    <li><time><b>AI</b>raport</time><div><span class="ev-type">Raport</span><p class="ev-t">AI Act w organizacji — mapa obowiązków</p><p class="ev-d">Przykładowy tytuł do zastąpienia publikacją Centrum.</p></div></li>
+    <li><time><b>§</b>opinia</time><div><span class="ev-type">Opinia prawna</span><p class="ev-t">Prawa podstawowe a automatyzacja decyzji</p><p class="ev-d">Przykładowy tytuł do zastąpienia publikacją Centrum.</p></div></li>
+    <li><time><b>B+R</b>analiza</time><div><span class="ev-type">Analiza</span><p class="ev-t">Komercjalizacja wyników badań na uczelni</p><p class="ev-d">Przykładowy tytuł do zastąpienia publikacją Centrum.</p></div></li>
+  </ul>
+</template>
 <template id="tpl-deklaracja">
   <p class="role">Wzór do uzupełnienia</p>
   <h2 id="modal-title">Deklaracja dostępności</h2>
@@ -364,7 +387,7 @@
   </dl>
 </template>
 
-<script>window.CPNT_V = 11;</script>
-<script type="module" src="js/main.js?v=11"></script>
+<script>window.CPNT_V = 13;</script>
+<script type="module" src="js/main.js?v=13"></script>
 </body>
 </html>

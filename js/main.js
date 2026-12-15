@@ -197,6 +197,8 @@ function onScroll() {
 const HS_ACTIONS = {
   drzwi: () => $('#hol').scrollIntoView({ behavior: 'smooth' }),
   bosiacki: () => openModal('tpl-bosiacki'),
+  studenci: () => openModal('tpl-studenci'),
+  publikacje: () => openModal('tpl-publikacje'),
   kalendarz: () => openModal('tpl-kalendarz'),
   szkolenia: () => openModal('tpl-szkolenia'),
   asystent: () => openModal('tpl-quiz'),

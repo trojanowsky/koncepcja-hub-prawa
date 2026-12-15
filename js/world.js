@@ -23,7 +23,7 @@ export const KEYS = [
   { id: 'wydarzenia', pos: [-10, 3.7, -22.6], tgt: [-17, 2.6, -36] },
   { via: true,        pos: [0, 3.4, -17.5],  tgt: [9, 2.9, -27] },
   { id: 'pracownia',  pos: [10, 3.7, -22.6], tgt: [18, 2.5, -31] },
-  { id: 'zespol',     pos: [10, 2.9, -5.6],  tgt: [21, 1.3, -8.6] },
+  { id: 'zespol',     pos: [14.4, 4.3, -14.1], tgt: [25.2, 0.8, -5.6] },
   { id: 'wspolpraca', pos: [0.6, 2.5, -8.5], tgt: [8.6, 1.5, -4.4] },
   { via: true,        pos: [0, 9, -9.5],     tgt: [0, 18, -11] },
   { via: true,        pos: [0, 24, -4],      tgt: [0, 25, -32] },
@@ -40,7 +40,7 @@ export const HOTSPOTS = [
   { id: 'kalendarz', key: 6,   pos: [-22.4, 6.0, -41.6],  label: 'Kalendarz wydarzeń',       inside: true },
   { id: 'szkolenia', key: 6,   pos: [-23, 1.9, -38.6],  label: 'Oferta szkoleń',           inside: true },
   { id: 'asystent',  key: 8,   pos: [18, 4.5, -31],     label: 'Asystent AI Act',          inside: true },
-  { id: 'wilinska',  key: 9,   pos: [18.2, 1.75, -7.0], label: 'Dr Małgorzata Wilińska',   inside: true },
+  { id: 'wilinska',  key: 9,   pos: [24.2, 1.75, -7.0], label: 'Dr Małgorzata Wilińska',   inside: true },
   { id: 'manka',     key: 9,   pos: [20.2, 1.75, -10],  label: 'Dr Dariusz Mańka',         inside: true },
   { id: 'gajos',     key: 9,   pos: [22.2, 1.75, -7.0], label: 'Karol Gajos',              inside: true },
   { id: 'wandel',    key: 9,   pos: [24.2, 1.75, -10],  label: 'Dariusz Wandel',           inside: true },
@@ -617,9 +617,9 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const labStand = [stand(12.6, -34.5, 2.4), stand(23.6, -36.6, -0.6)];
 
   // sala zespołu: cztery osoby z punktami, laptopy i kubki na stole
-  for (const [x, z, r] of [[18.2, -7.0, Math.PI], [20.2, -10, 0], [22.2, -7.0, Math.PI], [24.2, -10, 0]]) { addChair(x, z, r); seated.push(sit(x, z, r, randomLook(RI, { bag: null }))); thing(LAPTOP, x, 0.795, z + (r ? -0.55 : 0.55), r ? 0 : Math.PI); }
+  for (const [x, z, r] of [[24.2, -7.0, Math.PI], [20.2, -10, 0], [22.2, -7.0, Math.PI], [24.2, -10, 0]]) { addChair(x, z, r); seated.push(sit(x, z, r, randomLook(RI, { bag: null }))); thing(LAPTOP, x, 0.795, z + (r ? -0.55 : 0.55), r ? 0 : Math.PI); }
   // wolne krzesła tylko wzdłuż stołu + fotele u szczytów
-  for (const [x, z, r] of [[18.2, -10, 0], [20.2, -7.0, Math.PI], [22.2, -10, 0], [24.2, -7.0, Math.PI]]) {
+  for (const [x, z, r] of [[18.2, -10, 0], [20.2, -7.0, Math.PI], [22.2, -10, 0], [18.2, -7.0, Math.PI]]) {
     addChair(x, z, r);
     const nz = z + (r ? -0.5 : 0.5);
     thing(tintGeo(new THREE.BoxGeometry(0.28, 0.012, 0.2), 0xfaf7f0), x - 0.05, 0.8, nz, 0.15);

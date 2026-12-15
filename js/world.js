@@ -603,7 +603,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   audience.forEach(([x, z], i) => {
     const k = i % 3;
     const geo = k === 2 ? furnitureGeo('cup') : k === 1 ? furnitureGeo('laptop') : null;
-    if (geo) { geo.rotateY(k === 1 ? Math.PI : 0); geo.translate(x + (k === 2 ? 0.25 : 0), 0.76, z - 0.52); deskItems.push(geo); }
+    if (geo) { geo.translate(x + (k === 2 ? 0.25 : 0), 0.76, z - 0.52); deskItems.push(geo); }
     if (k !== 1) {
       const n = new THREE.BoxGeometry(0.28, 0.012, 0.2); n.translate(x - 0.05, 0.766, z - 0.5); deskItems.push(tintGeo(n, 0xfaf7f0));
       const pen = new THREE.CylinderGeometry(0.006, 0.006, 0.14, 5); pen.rotateZ(Math.PI / 2); pen.rotateY(0.5); pen.translate(x + 0.08, 0.775, z - 0.48); deskItems.push(tintGeo(pen, 0x0b305a));

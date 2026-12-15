@@ -62,7 +62,9 @@ body.light-ui .rooms span{background:rgba(255,255,255,.85)}
 
 /* ---------- punkty do kliknięcia ---------- */
 .hotspots{position:fixed;inset:0;z-index:5;pointer-events:none}
-.hs{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;padding:0;transform:translate(-50%,-50%);transition:opacity .35s}
+.hs{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;padding:0;transform:translate(-9px,-50%);transition:opacity .35s}
+.hs.flip{flex-direction:row-reverse;transform:translate(calc(-100% + 9px),-50%)}
+.hs.flip:hover span,.hs.flip:focus-visible span{transform:translateX(-3px)}
 .hs[data-hidden]{opacity:0;pointer-events:none}
 .hs i{position:relative;width:18px;height:18px;border-radius:50%;background:var(--gold-2);box-shadow:0 0 0 4px rgba(214,168,78,.3);flex:none}
 .hs i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--gold-2);animation:pulse 2.2s infinite}

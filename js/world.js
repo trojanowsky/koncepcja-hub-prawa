@@ -618,8 +618,76 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   // sala zespołu: cztery osoby z punktami, laptopy i kubki na stole
   for (const [x, z, r] of [[18.2, -7.0, Math.PI], [20.2, -10, 0], [22.2, -7.0, Math.PI], [24.2, -10, 0]]) { addChair(x, z, r); seated.push(sit(x, z, r, randomLook(RI, { bag: null }))); thing(LAPTOP, x, 0.795, z + (r ? -0.55 : 0.55), r ? 0 : Math.PI); }
-  for (const [x, z, r] of [[26.2, -7.0, Math.PI], [26.2, -10, 0], [16.2, -10, 0], [16.2, -7.0, Math.PI]]) addChair(x, z, r);
-  thing(CUP, 19.4, 0.795, -8.2); thing(CUP, 23.1, 0.795, -8.9); thing(CUP, 25.3, 0.795, -8.3);
+  // wolne krzesła tylko wzdłuż stołu + fotele u szczytów
+  for (const [x, z, r] of [[18.2, -10, 0], [20.2, -7.0, Math.PI], [22.2, -10, 0], [24.2, -7.0, Math.PI]]) {
+    addChair(x, z, r);
+    const nz = z + (r ? -0.5 : 0.5);
+    thing(tintGeo(new THREE.BoxGeometry(0.28, 0.012, 0.2), 0xfaf7f0), x - 0.05, 0.8, nz, 0.15);
+    thing(tintGeo(new THREE.CylinderGeometry(0.006, 0.006, 0.14, 5).rotateZ(Math.PI / 2), 0x0b305a), x + 0.12, 0.81, nz, 0.5);
+  }
+  addChair(25.75, -8.5, -Math.PI / 2); addChair(16.65, -8.5, Math.PI / 2);
+  thing(CUP, 19.4, 0.795, -8.2); thing(CUP, 23.1, 0.795, -8.9); thing(CUP, 25.0, 0.795, -8.3); thing(CUP, 20.9, 0.795, -8.95);
+  addPlantIn('leafy', 21.2, -8.5, 0.32, 0.795);
+  thing(tintGeo(new THREE.CylinderGeometry(0.07, 0.08, 0.28, 16), 0xcfe0ee), 22.6, 0.935, -8.4);
+
+  // wyposażenie sali zespołu
+  const Q3 = new Parts();
+  Q3.plane(M.rug, 10.5, 5.8, 21.2, 0.011, -8.5, -Math.PI / 2);
+  // lampy wiszące nad stołem
+  for (const x of [18.6, 21.2, 23.8]) {
+    Q3.cyl(M.gold, 0.008, 0.008, 4.8, x, 5.0, -8.5, 5);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.3, 28, 1, true), goldDS); shade.position.set(x, 2.45, -8.5); inside.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.9, 1.4), toneMapped: false })); bulb.position.set(x, 2.32, -8.5); inside.add(bulb);
+  }
+  const teamLamp = new THREE.PointLight(0xffd9a0, 18, 9, 2); teamLamp.position.set(21.2, 2.2, -8.5); inside.add(teamLamp);
+  // kącik wypoczynkowy: sofa, fotele, stolik
+  Q3.box(M.fabric, 2.3, 0.42, 0.85, 27.6, 0.21, -2.95); Q3.box(M.fabric, 2.3, 0.55, 0.22, 27.6, 0.69, -2.45);
+  for (const dx of [-1.25, 1.25]) Q3.box(M.fabric, 0.2, 0.62, 0.85, 27.6 + dx, 0.31, -2.95);
+  Q3.cyl(M.stone, 0.48, 0.48, 0.05, 27.6, 0.42, -4.45, 28); Q3.cyl(M.gold, 0.04, 0.05, 0.4, 27.6, 0.2, -4.45, 8);
+  for (const [x, ry] of [[25.8, Math.PI / 2], [29.4, -Math.PI / 2]]) {
+    const a = new THREE.Group(); a.position.set(x, 0, -4.45); a.rotation.y = ry; inside.add(a);
+    const ap = new Parts(); ap.box(M.fabric, 0.8, 0.42, 0.78, 0, 0.21, 0); ap.box(M.fabric, 0.8, 0.5, 0.18, 0, 0.67, -0.32); ap.box(M.fabric, 0.14, 0.55, 0.78, -0.4, 0.28, 0); ap.box(M.fabric, 0.14, 0.55, 0.78, 0.4, 0.28, 0); ap.build(a);
+  }
+  // komoda z książkami przy tylnej ścianie i ekspres do kawy
+  Q3.box(M.wood, 7, 0.8, 0.45, 22.2, 0.4, -14.5);
+  const RC = rng(29);
+  for (let x = 19.0; x < 21.6;) { const w = 0.06 + RC() * 0.06, h = 0.22 + RC() * 0.1; Q3.box(RC() < 0.5 ? M.navy : RC() < 0.5 ? M.trim : M.woodDark, w, h, 0.18, x, 0.8 + h / 2, -14.5); x += w + 0.01; }
+  Q3.cyl(M.gold, 0.06, 0.09, 0.3, 24.6, 0.95, -14.5, 12); Q3.sph(M.gold, 0.08, 24.6, 1.16, -14.5);
+  Q3.box(M.stone, 2.4, 0.95, 0.55, 14.6, 0.475, -14.5); Q3.box(M.navy, 0.38, 0.46, 0.36, 14.1, 1.18, -14.55);
+  Q3.box(M.gold, 2.45, 0.03, 0.58, 14.6, 0.965, -14.5);
+  Q3.build(inside);
+  addPlantIn('leafy', 23.4, -14.5, 0.45, 0.8); addPlantIn('leafy', 25.6, -14.5, 0.4, 0.8);
+  thing(CUP, 14.8, 0.98, -14.45); thing(CUP, 15.05, 0.98, -14.6); thing(CUP, 15.3, 0.98, -14.4);
+  // flipchart z planem projektu
+  const flipTex = canvasTex(600, 760, (g, w, h) => {
+    g.fillStyle = '#fbf9f4'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#0b305a'; g.font = '600 40px "Playfair Display", Georgia, serif'; g.fillText('Plan projektu', 40, 80);
+    g.strokeStyle = '#0b305a'; g.lineWidth = 4; g.fillStyle = '#a66900'; g.font = '500 26px Inter, sans-serif';
+    [['Analiza AI Act', 140], ['Ocena ryzyka', 300], ['Wdrożenie', 460], ['Audyt', 620]].forEach(([t, y], i) => {
+      g.strokeRect(60, y - 50, 300, 80); g.fillText(t, 80, y);
+      if (i < 3) { g.beginPath(); g.moveTo(210, y + 30); g.lineTo(210, y + 110); g.stroke(); }
+    });
+    g.strokeStyle = '#a66900'; g.lineWidth = 5; g.beginPath(); g.arc(470, 300, 60, 0, Math.PI * 1.6); g.stroke();
+    g.fillStyle = '#0b305a'; g.fillText('72%', 435, 310);
+  });
+  const flip = new THREE.Group(); flip.position.set(29.6, 0, -12.2); flip.rotation.y = -1.24; inside.add(flip);
+  const fp = new Parts(); for (const dx of [-0.42, 0.42]) fp.cyl(M.gold, 0.02, 0.02, 1.9, dx, 0.95, 0.12, 6); fp.cyl(M.gold, 0.02, 0.02, 1.9, 0, 0.95, -0.35, 6); fp.build(flip);
+  const fb = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.2), new THREE.MeshStandardMaterial({ map: flipTex, roughness: 0.9 })); fb.position.set(0, 1.4, 0.15); flip.add(fb);
+  // obrazy po obu stronach ekranu
+  for (const [z, hue] of [[-4.4, 0], [-12.6, 1]]) {
+    const art = canvasTex(400, 520, (g, w, h) => {
+      g.fillStyle = hue ? '#0b305a' : '#f4f0e8'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#d6a84e'; g.lineWidth = 6;
+      for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(w / 2, h / 2, 40 + i * 26, i * 0.6, i * 0.6 + Math.PI * 1.1); g.stroke(); }
+    });
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.56), new THREE.MeshStandardMaterial({ map: art, roughness: 0.7 }));
+    pic.position.set(31.93, 2.5, z); pic.rotation.y = -Math.PI / 2; inside.add(pic);
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.66, 1.3), M.gold); fr.position.set(31.97, 2.5, z); inside.add(fr);
+  }
+  // ludzie w kąciku i prezentujący przy ekranie
+  seated.push(sit(27.1, -2.95, Math.PI, null, -0.05)); seated.push(sit(28.1, -2.95, Math.PI, null, -0.05)); seated.push(sit(29.4, -4.45, -Math.PI / 2, null, -0.05));
+  thing(CUP, 27.4, 0.45, -4.4); thing(LAPTOP, 27.8, 0.45, -4.55, Math.PI);
+  const teamPresenter = stand(30.3, -8.5, -Math.PI / 2, randomLook(RI, { bag: null, shirt: 0xf1ece2, suit: 0x0b305a }));
 
   // recepcja
   const reception = [stand(9.25, -4.5, -Math.PI / 2, randomLook(RI, { bag: null, shirt: 0x0b305a })), stand(7.3, -3.7, Math.PI / 2, randomLook(RI, { bag: 0x9a4f6e }))];
@@ -689,6 +757,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   for (let i = 0; i < nRing; i++) crowdIn.push({ who: stand(0, 0, 0), kind: 'ell', cx: 0, cz: -10, rx: 3.4, rz: 3.4, a: (i / nRing) * Math.PI * 2, sp: 0.2, ph: i });
   for (let i = 0; i < nEll; i++) crowdIn.push({ who: stand(0, 0, 0), kind: 'ell', cx: 0, cz: -10.5, rx: 7.6, rz: 6.6, a: (i / nEll) * Math.PI * 2 + 0.3, sp: -0.12, ph: i + 4 });
   crowdIn.push({ who: stand(0, 0, 0), kind: 'ell', cx: 18, cz: -31, rx: 3.2, rz: 3.2, a: 0, sp: 0.22, ph: 9 });
+  crowdIn.push({ who: stand(0, 0, 0), kind: 'ell', cx: 21.2, cz: -8.5, rx: 5.6, rz: 3.0, a: 1.2, sp: 0.16, ph: 11 });
 
   // światła wnętrza
   inside.add(new THREE.HemisphereLight(0xfffaf0, 0xcfc4b0, 1.05));
@@ -784,7 +853,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
         seated.forEach((m, i) => { m.userData.r ??= m.rotation.y; m.rotation.y = m.userData.r + Math.sin(t * 0.5 + i * 1.7) * 0.12; });
         talkers.forEach((q, i) => (i % 2 === 0 ? q.talk(t, i) : (q.stand(), q.body.rotation.y = Math.sin(t * 0.7 + i) * 0.1)));
         speaker.present(t); speaker.root.rotation.y = 0.3 + Math.sin(t * 0.45) * 0.55;
-        labStand.forEach((q, i) => q.talk(t, i + 3)); reception.forEach((q, i) => (i ? q.talk(t, 7) : q.stand()));
+        labStand.forEach((q, i) => q.talk(t, i + 3)); teamPresenter.present(t + 2); reception.forEach((q, i) => (i ? q.talk(t, 7) : q.stand()));
         const si = Math.floor(t / 6.5) % slides.length; if (confScreen.material.map !== slides[si]) { confScreen.material.map = slides[si]; confScreen.material.needsUpdate = true; }
       }
     }

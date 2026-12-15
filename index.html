@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Centrum Prawa Nowych Technologii WPiA UW — koncepcja strony</title>
+<meta name="description" content="Koncepcja strony Centrum Prawa Nowych Technologii WPiA UW. Wersja poglądowa, nie jest to oficjalna strona Centrum.">
+<meta name="theme-color" content="#0b305a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<noscript><style>#loader{display:none}</style></noscript>
+</head>
+<body class="flat">
+<a class="skip" href="#o-nas">Przejdź do treści</a>
+
+<div class="concept" role="note"><span class="c-desk"><strong>Koncepcja strony</strong> — wersja poglądowa, nie jest to oficjalna strona Centrum. Treści z etykietą <span class="tag-sample">przykład</span> są do uzupełnienia.</span><span class="c-mob"><strong>Koncepcja</strong> — nie jest to oficjalna strona Centrum</span></div>
+
+<header class="top">
+  <a class="brand" href="#fasada" aria-label="Centrum Prawa Nowych Technologii — początek strony">
+    <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/logotyp-CPNT.svg" alt="Centrum Prawa Nowych Technologii WPiA UW" width="170" height="44">
+  </a>
+  <div class="top-actions">
+    <button class="pill" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5m0 0l-3.5 6.5M12 15l3.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Dostępność</span>
+    </button>
+    <a class="pill lang" href="https://high-tech.wpia.uw.edu.pl/en/" lang="en" aria-label="English version">EN</a>
+    <a class="pill pill-gold" href="#kontakt">Kontakt</a>
+  </div>
+</header>
+
+<div class="a11y-panel" id="a11y-panel" hidden>
+  <p class="a11y-title">Ustawienia dostępności</p>
+  <button class="a11y-opt" data-a11y="large" aria-pressed="false">Większy tekst</button>
+  <button class="a11y-opt" data-a11y="hc" aria-pressed="false">Wysoki kontrast</button>
+  <button class="a11y-opt" data-a11y="flat" aria-pressed="false">Wersja bez 3D i animacji</button>
+  <button class="a11y-link" data-open="tpl-deklaracja">Deklaracja dostępności</button>
+</div>
+
+<canvas id="scene3d" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+<div class="hotspots" id="hotspots" aria-hidden="true"></div>
+
+<nav class="rooms" id="rooms" aria-label="Pomieszczenia — nawigacja po stronie">
+  <ol>
+    <li><a href="#fasada"><span>Wejście</span></a></li>
+    <li><a href="#o-nas"><span>O nas</span></a></li>
+    <li><a href="#hol"><span>Hol</span></a></li>
+    <li><a href="#gabinet"><span>Gabinet kierownika</span></a></li>
+    <li><a href="#wydarzenia"><span>Sala konferencyjna</span></a></li>
+    <li><a href="#pracownia"><span>Pracownia AI</span></a></li>
+    <li><a href="#zespol"><span>Zespół</span></a></li>
+    <li><a href="#wspolpraca"><span>Współpraca</span></a></li>
+    <li><a href="#kontakt"><span>Kontakt</span></a></li>
+  </ol>
+</nav>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-inner">
+    <svg class="loader-scales" viewBox="0 0 120 100" aria-hidden="true"><path d="M60 10v76M22 24h76M22 24l-12 26m12-26l12 26M98 24l-12 26m12-26l12 26M44 92h32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M8 50a14 9 0 0 0 28 0zM84 50a14 9 0 0 0 28 0z" fill="currentColor"/></svg>
+    <p>Wznosimy makietę Centrum…</p>
+    <div class="loader-bar"><i></i></div>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- 0. WEJŚCIE -->
+<section class="scene scene-hero" id="fasada" data-key="fasada" aria-labelledby="t-hero">
+  <div class="stick">
+    <div class="panel panel-clear">
+      <p class="kicker">Centrum Prawa Nowych Technologii<br>Wydział Prawa i Administracji · Uniwersytet Warszawski</p>
+      <h1 id="t-hero"><span>Prawo.</span> <span class="g">Technologia.</span> <span>Przyszłość.</span></h1>
+      <p class="lead">Łączymy wiedzę prawną z technologią, aby wspólnie kształtować odpowiedzialne i innowacyjne rozwiązania dla jutra.</p>
+      <div class="cta">
+        <a class="btn btn-gold" href="#hol">Wejdź do środka</a>
+        <a class="btn btn-line" href="#wspolpraca">Nawiąż współpracę</a>
+      </div>
+      <p class="scroll-hint" aria-hidden="true"><i></i>Przewiń, aby wejść</p>
+    </div>
+  </div>
+</section>
+
+<!-- 1. O NAS -->
+<section class="scene" id="o-nas" data-key="o-nas" aria-labelledby="t-onas">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">O nas</p>
+      <h2 id="t-onas">Alternatywne zaplecze eksperckie prawa nowych technologii</h2>
+      <p>CPNT wspiera rozwój nauki oraz działania dotyczące polityki publicznej. Jest platformą współpracy uczelni, sektora prywatnego i instytucji publicznych.</p>
+      <p>Organizujemy konferencje, seminaria i spotkania branżowe, prowadzimy szkolenia dla specjalistów i łączymy działalność statutową z projektową.</p>
+      <div class="partner">
+        <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/cp-logotyp.svg" alt="Code &amp; Pepper" width="110" height="36">
+        <p><b>Partner strategiczny i technologiczny</b>Od ponad 16 lat tworzy oprogramowanie dla sektora finansowego i ochrony zdrowia.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. HOL -->
+<section class="scene" id="hol" data-key="hol" aria-labelledby="t-hol">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">Hol · Centrum w liczbach</p>
+      <h2 id="t-hol">Nauka, edukacja, projekty</h2>
+      <dl class="stats">
+        <div><dt>150+</dt><dd>publikacji kierownika Centrum</dd></div>
+        <div><dt>20+</dt><dd>ekspertów prawa i technologii</dd></div>
+        <div><dt>16+</dt><dd>lat doświadczenia partnera technologicznego</dd></div>
+        <div><dt>3</dt><dd>obszary działalności</dd></div>
+      </dl>
+      <ul class="pillars">
+        <li><b>Nauka</b> Badania i publikacje z prawa nowych technologii</li>
+        <li><b>Edukacja</b> Szkolenia i podnoszenie kwalifikacji specjalistów</li>
+        <li><b>Projekty</b> Granty krajowe i współpraca z rynkiem</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3. GABINET -->
+<section class="scene" id="gabinet" data-key="gabinet" aria-labelledby="t-gab">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">Gabinet kierownika</p>
+      <div class="person-head">
+        <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/adam-bosiacki-1.png" alt="" width="72" height="72" loading="lazy">
+        <div><h2 id="t-gab">Prof. dr hab. Adam Bosiacki</h2><p class="role">Kierownik Centrum</p></div>
+      </div>
+      <p>Profesor nauk prawnych, Kierownik Katedry Historii Doktryn Polityczno-Prawnych WPiA UW i Redaktor Naczelny „Przeglądu Prawniczego UW”. Bada aksjologię prawa w dobie transformacji cyfrowej i prawne mechanizmy ochrony praw podstawowych przed skutkami automatyzacji.</p>
+      <div class="chips"><span>150+ publikacji</span><span>Trier · Tübingen</span><span>King’s College London · LSE</span><span>Hoover Institution, Stanford</span></div>
+      <button class="btn btn-navy" data-open="tpl-bosiacki">Pełny biogram</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4. WYDARZENIA -->
+<section class="scene" id="wydarzenia" data-key="wydarzenia" aria-labelledby="t-wyd">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">Sala konferencyjna</p>
+      <h2 id="t-wyd">Wydarzenia i szkolenia</h2>
+      <div class="next">
+        <p class="next-label">Najbliższe wydarzenie <span class="tag-sample">przykład</span></p>
+        <p class="next-title">AI Act w praktyce: obowiązki dostawców systemów wysokiego ryzyka</p>
+        <p class="next-meta">12 lutego 2027 · 10:00 · WPiA UW</p>
+        <div class="countdown" data-date="2027-02-12T10:00:00+01:00" aria-label="Czas do wydarzenia">
+          <div><b data-u="d">–</b><small>dni</small></div><div><b data-u="h">–</b><small>godz.</small></div><div><b data-u="m">–</b><small>min</small></div><div><b data-u="s">–</b><small>sek</small></div>
+        </div>
+      </div>
+      <div class="row-btns">
+        <button class="btn btn-navy" data-open="tpl-kalendarz">Kalendarz wydarzeń</button>
+        <button class="btn btn-line-dark" data-open="tpl-szkolenia">Oferta szkoleń</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. PRACOWNIA AI -->
+<section class="scene" id="pracownia" data-key="pracownia" aria-labelledby="t-ai">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">Pracownia AI</p>
+      <h2 id="t-ai">Czy Twój system AI jest wysokiego ryzyka?</h2>
+      <p>Odpowiedz na sześć pytań i sprawdź orientacyjnie, jakie obowiązki z AI Act mogą dotyczyć Twojego rozwiązania. Wynik omówisz z ekspertami Centrum.</p>
+      <button class="btn btn-gold" data-quiz>Uruchom asystenta AI Act</button>
+      <p class="fine">Asystent ma charakter edukacyjny i nie stanowi porady prawnej.</p>
+      <h3 class="mini-h">Obszary eksperckie</h3>
+      <ul class="topics">
+        <li>AI Act i regulacja sztucznej inteligencji</li>
+        <li>Prawa podstawowe w dobie automatyzacji</li>
+        <li>FinTech i bezpieczeństwo sektora finansowego</li>
+        <li>Komercjalizacja wyników B+R</li>
+        <li>Ochrona danych osobowych</li>
+        <li>Informatyka prawnicza</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ZESPÓŁ -->
+<section class="scene" id="zespol" data-key="zespol" aria-labelledby="t-zes">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">Sala zespołu</p>
+      <h2 id="t-zes">Ludzie Centrum</h2>
+      <p>Prawnicy, naukowcy i praktycy technologii przy jednym stole.</p>
+      <ul class="team">
+        <li><button data-open="tpl-wilinska"><img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/malgorzata-wilinska.png" alt="" loading="lazy"><span><b>Dr Małgorzata Wilińska</b>AI Act · informatyka prawnicza</span></button></li>
+        <li><button data-open="tpl-manka"><img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/dariusz-manka.png" alt="" loading="lazy"><span><b>Dr Dariusz Mańka</b>Adwokat · systemy gospodarcze</span></button></li>
+        <li><button data-open="tpl-gajos"><img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/karol-gajos.png" alt="" loading="lazy"><span><b>Karol Gajos</b>CEO Code &amp; Pepper</span></button></li>
+        <li><button data-open="tpl-wandel"><img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/dariusz-wandel.png" alt="" loading="lazy"><span><b>Dariusz Wandel</b>Przedsiębiorca · technologie</span></button></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7. WSPÓŁPRACA -->
+<section class="scene" id="wspolpraca" data-key="wspolpraca" aria-labelledby="t-wsp">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">Recepcja · Współpraca</p>
+      <h2 id="t-wsp">Jak możemy działać razem</h2>
+      <ul class="paths">
+        <li><b>Firmy i start-upy</b><span>Ekspertyzy, szkolenia zamknięte, wspólne projekty B+R, wdrażanie regulacji.</span><a href="#kontakt" data-topic="Współpraca: biznes">Porozmawiajmy →</a></li>
+        <li><b>Instytucje publiczne</b><span>Opinie do projektów aktów prawnych, analizy polityk publicznych, wydarzenia eksperckie.</span><a href="#kontakt" data-topic="Współpraca: instytucja publiczna">Porozmawiajmy →</a></li>
+        <li><b>Studenci i doktoranci</b><span>Projekty, wydarzenia i badania Centrum, tematy prac z prawa nowych technologii.</span><a href="#kontakt" data-topic="Studenci i doktoranci">Dołącz →</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8. KONTAKT -->
+<section class="scene scene-last" id="kontakt" data-key="kontakt" aria-labelledby="t-kon">
+  <div class="stick">
+    <div class="panel panel-wide">
+      <p class="eyebrow">Kontakt</p>
+      <h2 id="t-kon">Skontaktuj się z nami</h2>
+      <a class="mail" href="mailto:cpnt@wpia.uw.edu.pl">cpnt@wpia.uw.edu.pl</a>
+      <form id="contact" novalidate>
+        <div class="f-row">
+          <label>Imię i nazwisko<input name="name" autocomplete="name" required></label>
+          <label>Temat
+            <select name="topic">
+              <option>Współpraca: biznes</option><option>Współpraca: instytucja publiczna</option><option>Studenci i doktoranci</option>
+              <option>Szkolenia</option><option>Asystent AI Act — konsultacja</option><option>Media</option><option>Inne</option>
+            </select>
+          </label>
+        </div>
+        <label>Wiadomość<textarea name="msg" rows="3" required></textarea></label>
+        <label class="consent"><input type="checkbox" name="ok" required> Zgadzam się na przetwarzanie danych w celu odpowiedzi. <button type="button" class="linkish" data-open="tpl-polityka">Polityka prywatności</button></label>
+        <div class="f-end"><button class="btn btn-navy" type="submit">Wyślij wiadomość</button><span class="f-note" id="f-note" role="status">Otworzy się program pocztowy z gotową wiadomością.</span></div>
+      </form>
+      <footer class="foot">
+        <span>Wydział Prawa i Administracji UW · Krakowskie Przedmieście 26/28, 00-927 Warszawa</span>
+        <span><button class="linkish" data-open="tpl-deklaracja">Deklaracja dostępności</button> · <button class="linkish" data-open="tpl-polityka">Polityka prywatności</button> · <a href="https://wpia.uw.edu.pl/">WPiA UW</a> · <a href="https://www.uw.edu.pl/">UW</a></span>
+      </footer>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<dialog id="modal" aria-labelledby="modal-title">
+  <button class="modal-x" data-close aria-label="Zamknij">×</button>
+  <div class="modal-body" id="modal-body"></div>
+</dialog>
+
+<!-- ===================== SZABLONY OKIEN ===================== -->
+<template id="tpl-bosiacki">
+  <div class="bio">
+    <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/adam-bosiacki-1.png" alt="Prof. dr hab. Adam Bosiacki">
+    <div>
+      <p class="role">Kierownik Centrum</p>
+      <h2 id="modal-title">Prof. dr hab. Adam Bosiacki</h2>
+      <p>Profesor nauk prawnych, Kierownik Katedry Historii Doktryn Polityczno-Prawnych na Wydziale Prawa i Administracji Uniwersytetu Warszawskiego oraz Redaktor Naczelny „Przeglądu Prawniczego UW”. Teoretyk prawa i komparatysta, autor ponad 150 publikacji wydawanych w ośrodkach naukowych na całym świecie (m.in. w USA, Niemczech i Japonii).</p>
+      <p>W pracy badawczej koncentruje się na ewolucji systemów ustrojowych oraz aksjologii prawa w dobie transformacji cyfrowej. W zakresie systemów AI zajmuje się prawnymi mechanizmami zapobiegania naruszeniom praw podstawowych, analizując wpływ automatyzacji na standardy ochrony jednostki w demokratycznym państwie prawnym.</p>
+      <p>Odbył staże naukowe w Niemczech (uniwersytety w Trier i Tübingen) oraz w Wielkiej Brytanii (King’s College London, London School of Economics and Political Science). Od ponad 10 lat współpracuje z Hoover Institution na Uniwersytecie Stanforda.</p>
+    </div>
+  </div>
+</template>
+<template id="tpl-wilinska">
+  <div class="bio">
+    <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/malgorzata-wilinska.png" alt="Dr Małgorzata Wilińska">
+    <div>
+      <p class="role">AI Act · informatyka prawnicza</p>
+      <h2 id="modal-title">Dr Małgorzata Wilińska</h2>
+      <p>Doktor nauk prawnych, radca prawny oraz adiunkt w Katedrze Logiki i Argumentacji Prawniczej Wydziału Prawa i Administracji Uniwersytetu Warszawskiego oraz Uniwersytetu Wiedeńskiego, wykładowca w Szkole Głównej Handlowej w Warszawie.</p>
+      <p>Specjalizuje się w prawie nowych technologii, w szczególności w informatyce prawniczej oraz prawnych aspektach systemów sztucznej inteligencji. Doradza instytutom naukowym, uczelniom i spółkom w zakresie AI, B+R oraz ochrony danych osobowych. Koncentruje się na wyzwaniach regulacyjnych AI Act oraz komercjalizacji wyników badań naukowych i prac rozwojowych.</p>
+    </div>
+  </div>
+</template>
+<template id="tpl-manka">
+  <div class="bio">
+    <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/dariusz-manka.png" alt="Dr Dariusz Mańka">
+    <div>
+      <p class="role">Adwokat · systemy gospodarcze</p>
+      <h2 id="modal-title">Dr Dariusz Mańka</h2>
+      <p>Doktor nauk prawnych, adwokat. Naukowo zajmuje się m.in. aksjologicznymi i ideowymi fundamentami własności oraz systemów gospodarczych. Doradca organizacji biznesowych i przedsiębiorców z branży odnawialnych źródeł energii.</p>
+    </div>
+  </div>
+</template>
+<template id="tpl-gajos">
+  <div class="bio">
+    <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/karol-gajos.png" alt="Karol Gajos">
+    <div>
+      <p class="role">CEO Code &amp; Pepper</p>
+      <h2 id="modal-title">Karol Gajos</h2>
+      <p>Menedżer z wieloletnim doświadczeniem w branży IT, od października 2024 roku CEO Code &amp; Pepper — polskiego software house’u specjalizującego się w rozwiązaniach dla sektora FinTech. Doświadczenie w zarządzaniu strategicznym zdobywał, prowadząc projekty o wysokim stopniu złożoności.</p>
+      <p>W pracy stawia na innowacyjność, wierząc, że technologia — w tym sztuczna inteligencja — powinna przede wszystkim służyć rozwiązywaniu realnych problemów użytkowników przy zachowaniu najwyższych standardów bezpieczeństwa.</p>
+    </div>
+  </div>
+</template>
+<template id="tpl-wandel">
+  <div class="bio">
+    <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/dariusz-wandel.png" alt="Dariusz Wandel">
+    <div>
+      <p class="role">Przedsiębiorca · technologie</p>
+      <h2 id="modal-title">Dariusz Wandel</h2>
+      <p>Polski przedsiębiorca działający na rynku od 40 lat oraz ekspert w dziedzinie budowania innowacyjnych rozwiązań technologicznych.</p>
+      <p>Producent filmowy („To nie tak, jak myślisz, kotku” 2008, „Reich” 2001, „Strefa ciszy” 2000, „Krugerandy” 1999). Od 2001 roku pełnomocnik zarządu Aster City Cable sp. z o.o. ds. konsolidacji rynku telekomunikacyjnego i telewizji kablowych w Polsce.</p>
+    </div>
+  </div>
+</template>
+<template id="tpl-kalendarz">
+  <p class="role">Kalendarz <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Wydarzenia Centrum</h2>
+  <ul class="events">
+    <li><time datetime="2027-02-12"><b>12</b>lut 2027</time><div><span class="ev-type">Seminarium</span><p class="ev-t">AI Act w praktyce: obowiązki dostawców systemów wysokiego ryzyka</p><p class="ev-d">Dla działów prawnych, compliance i zespołów produktowych.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20AI%20Act%20w%20praktyce">Zapisz się</a></li>
+    <li><time datetime="2027-03-18"><b>18</b>mar 2027</time><div><span class="ev-type">Warsztaty</span><p class="ev-t">DORA i odporność cyfrowa sektora finansowego</p><p class="ev-d">Warsztaty praktyczne we współpracy z Code &amp; Pepper.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20Warsztaty%20DORA">Zapisz się</a></li>
+    <li><time datetime="2027-05-20"><b>20</b>maj 2027</time><div><span class="ev-type">Konferencja</span><p class="ev-t">Prawo. Technologia. Przyszłość. — doroczna konferencja CPNT</p><p class="ev-d">Nauka, biznes i administracja o regulacji nowych technologii.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20Konferencja%20CPNT">Zapisz się</a></li>
+  </ul>
+</template>
+<template id="tpl-szkolenia">
+  <p class="role">Edukacja <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Szkolenia dla specjalistów</h2>
+  <p>Podnosimy kwalifikacje prawników, menedżerów i zespołów technologicznych. Programy dopasowujemy do potrzeb organizacji.</p>
+  <div class="courses">
+    <div><span class="ev-type">Szkolenie zamknięte</span><p class="ev-t">Zgodność z AI Act w organizacji</p><p class="ev-d">Klasyfikacja systemów AI, obowiązki i dokumentacja, mapa wdrożenia.</p></div>
+    <div><span class="ev-type">Warsztaty</span><p class="ev-t">Umowy IT i komercjalizacja B+R</p><p class="ev-d">Licencje i przeniesienie praw, spółki spin-off, przykłady z praktyki.</p></div>
+    <div><span class="ev-type">Program dedykowany</span><p class="ev-t">Prawo nowych technologii dla zarządów</p><p class="ev-d">Przegląd regulacji UE, ryzyka prawne projektów IT, sesja z ekspertami.</p></div>
+  </div>
+  <a class="btn btn-navy" href="#kontakt" data-topic="Szkolenia" data-close>Zapytaj o termin</a>
+</template>
+<template id="tpl-quiz">
+  <p class="role">Pracownia AI · asystent</p>
+  <h2 id="modal-title">Czy Twój system AI jest wysokiego ryzyka?</h2>
+  <div class="quiz" id="quiz"></div>
+  <p class="fine">Wynik ma charakter orientacyjny i edukacyjny, nie stanowi porady prawnej. Ostateczna kwalifikacja wymaga analizy konkretnego systemu.</p>
+</template>
+<template id="tpl-deklaracja">
+  <p class="role">Wzór do uzupełnienia</p>
+  <h2 id="modal-title">Deklaracja dostępności</h2>
+  <p>Centrum Prawa Nowych Technologii Wydziału Prawa i Administracji Uniwersytetu Warszawskiego zobowiązuje się zapewnić dostępność swojej strony internetowej zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.</p>
+  <dl class="doc">
+    <dt>Data publikacji strony</dt><dd>[do uzupełnienia]</dd>
+    <dt>Data ostatniej aktualizacji</dt><dd>[do uzupełnienia]</dd>
+    <dt>Status pod względem zgodności</dt><dd>[zgodna / częściowo zgodna] z WCAG 2.1 na poziomie AA</dd>
+    <dt>Ułatwienia na stronie</dt><dd>Większy tekst, wysoki kontrast, wersja bez animacji i grafiki 3D, nawigacja klawiaturą, pomijanie nawigacji.</dd>
+    <dt>Informacje zwrotne i kontakt</dt><dd>[osoba kontaktowa], cpnt@wpia.uw.edu.pl</dd>
+    <dt>Procedura wnioskowo-skargowa</dt><dd>Każdy ma prawo wystąpić z żądaniem zapewnienia dostępności cyfrowej strony lub jej elementu. Po wyczerpaniu procedury można złożyć wniosek do Rzecznika Praw Obywatelskich.</dd>
+    <dt>Dostępność architektoniczna</dt><dd>[opis budynku, wejść, wind i toalet]</dd>
+  </dl>
+</template>
+<template id="tpl-polityka">
+  <p class="role">Wzór do uzupełnienia</p>
+  <h2 id="modal-title">Polityka prywatności</h2>
+  <dl class="doc">
+    <dt>Administrator danych</dt><dd>Uniwersytet Warszawski, ul. Krakowskie Przedmieście 26/28, 00-927 Warszawa.</dd>
+    <dt>Inspektor ochrony danych</dt><dd>[adres e-mail IOD UW]</dd>
+    <dt>Cel i podstawa</dt><dd>Odpowiedź na wiadomość z formularza (art. 6 ust. 1 lit. f RODO); zapisy na wydarzenia i newsletter na podstawie zgody (art. 6 ust. 1 lit. a RODO).</dd>
+    <dt>Okres przechowywania</dt><dd>[do uzupełnienia]</dd>
+    <dt>Pliki cookies</dt><dd>Strona używa wyłącznie niezbędnych plików cookies i pamięci przeglądarki do zapamiętania ustawień dostępności.</dd>
+    <dt>Twoje prawa</dt><dd>Dostęp do danych, sprostowanie, usunięcie, ograniczenie przetwarzania, sprzeciw, cofnięcie zgody oraz skarga do Prezesa UODO.</dd>
+  </dl>
+</template>
+
+<script>window.CPNT_V = 8;</script>
+<script type="module" src="js/main.js?v=8"></script>
+</body>
+</html>

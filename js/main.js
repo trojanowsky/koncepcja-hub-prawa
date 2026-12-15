@@ -12,7 +12,7 @@ const mqMobile = matchMedia('(max-width: 820px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- ustawienia dostępności ---------- */
-const prefs = { large: store.get('cpnt-large') === '1', hc: store.get('cpnt-hc') === '1', flat: store.get('cpnt-flat') === '1' || reduced };
+const prefs = { large: store.get('cpnt-large') === '1', hc: store.get('cpnt-hc') === '1', flat: store.get('cpnt-flat') === '1' };
 document.documentElement.classList.toggle('large', prefs.large);
 body.classList.toggle('hc', prefs.hc);
 const a11yBtn = $('#a11y-btn'), a11yPanel = $('#a11y-panel');
@@ -189,6 +189,7 @@ function onScroll() {
         break;
       }
     }
+    if (reduced) u = keyIdx[near];
     world.setProgress(u);
   }
 }
@@ -222,8 +223,9 @@ function renderHotspots(list) {
 }
 
 async function go3D() {
-  if (!webglOK()) return goFlat(true);
+  if (!webglOK()) return goFlat('webgl');
   body.classList.remove('flat');
+  showNotice(null);
   if (world) { world.resume(); layout(); return; }
   loader.classList.remove('done');
   try {
@@ -235,22 +237,41 @@ async function go3D() {
       onState: ({ inside }) => body.classList.toggle('light-ui', inside),
     });
     world.setFlashEl($('#flash'));
+    if (reduced) world.setStill(true);
+    showNotice(null);
     layout();
     world.jump(keyIdx[0] + 0);
     onScroll();
     setTimeout(hideLoader, 350);
   } catch (err) {
     console.error('3D niedostępne, przechodzę na wersję płaską:', err);
-    goFlat(true);
+    goFlat('error');
   }
 }
 
-function goFlat(auto) {
+function goFlat(reason) {
   body.classList.add('flat');
   world?.pause();
   panels.forEach(p => { p.style.removeProperty('--o'); p.removeAttribute('data-off'); });
   hideLoader();
-  if (auto) { prefs.flat = true; $('[data-a11y="flat"]').setAttribute('aria-pressed', 'true'); }
+  $('[data-a11y="flat"]').setAttribute('aria-pressed', 'true');
+  showNotice(reason || 'manual');
+}
+
+const NOTICES = {
+  webgl: ['Ta przeglądarka nie wyświetla grafiki 3D (WebGL 2), dlatego widzisz wersję bez makiety.', 'Zwykle pomaga włączenie akceleracji sprzętowej w ustawieniach przeglądarki (Ustawienia → System) i ponowne uruchomienie przeglądarki.', null],
+  error: ['Nie udało się wczytać makiety 3D, dlatego widzisz wersję bez makiety.', 'Spróbuj odświeżyć stronę.', 'Spróbuj ponownie'],
+  manual: ['Oglądasz wersję bez 3D i animacji.', '', 'Włącz makietę 3D'],
+};
+function showNotice(kind) {
+  let n = $('#notice');
+  if (!kind) { n?.remove(); return; }
+  if (!n) { n = document.createElement('div'); n.id = 'notice'; n.className = 'notice'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
+  const [title, help, action] = NOTICES[kind];
+  n.replaceChildren();
+  const t = document.createElement('p'); t.innerHTML = '<b></b>'; t.firstChild.textContent = title; if (help) t.append(' ' + help); n.append(t);
+  if (action) { const b = document.createElement('button'); b.className = 'btn btn-navy btn-sm'; b.textContent = action; b.addEventListener('click', () => { if (kind === 'error') return location.reload(); prefs.flat = false; store.set('cpnt-flat', '0'); $('[data-a11y="flat"]').setAttribute('aria-pressed', 'false'); go3D(); }); n.append(b); }
+  const x = document.createElement('button'); x.className = 'notice-x'; x.setAttribute('aria-label', 'Zamknij komunikat'); x.textContent = '×'; x.addEventListener('click', () => n.remove()); n.append(x);
 }
 
 /* ---------- start ---------- */

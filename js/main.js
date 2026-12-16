@@ -234,6 +234,7 @@ async function go3D() {
   loader.classList.remove('done');
   try {
     worldMod = await import('./world.js?v=' + (window.CPNT_V || 1));
+    await Promise.race([worldMod.loadScreenFonts(), new Promise(r => setTimeout(r, 1500))]);
     keyIdx = sections.map(s => worldMod.KEY_INDEX[s.dataset.key]);
     world = await worldMod.createWorld($('#scene3d'), {
       mobile: mqMobile.matches,

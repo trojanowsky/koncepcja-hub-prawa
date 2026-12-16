@@ -64,12 +64,24 @@ class Parts {
   }
 }
 
+// Teksty na ekranach rysujemy fontami strony. Jeśli przeglądarka jeszcze ich nie pobrała
+// (Safari nie ładuje fontów dla canvasa), rysujemy ponownie, gdy już są.
+const SCREEN_FONTS = ['600 84px "Playfair Display"', '500 70px "Playfair Display"', 'italic 500 70px "Playfair Display"', '400 32px Inter', '500 32px Inter', '600 32px Inter'];
+function paint(t) {
+  const c = t.image, g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height); g.textAlign = 'left'; g.letterSpacing = '0px';
+  t.userData.draw(g, c.width, c.height); t.needsUpdate = true;
+}
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const g = c.getContext('2d');
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (g.font !== '10px sans-serif') { t.userData.draw = draw; fontsReady.then(() => paint(t)); }
   return t;
 }
+const fontsReady = document.fonts ? Promise.all(SCREEN_FONTS.map(f => document.fonts.load(f, 'ąęśćżź AaBb'))).catch(() => {}) : Promise.resolve();
+export const loadScreenFonts = () => fontsReady;
 
 function drawScales(g, cx, cy, s, color) {
   g.save(); g.strokeStyle = color; g.fillStyle = color; g.lineWidth = s * 0.05; g.lineCap = 'round';
@@ -541,9 +553,9 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     g.fillStyle = '#0b305a'; g.fillRect(0, 0, w, h);
     g.strokeStyle = 'rgba(201,162,74,.35)'; g.lineWidth = 2; g.strokeRect(40, 40, w - 80, h - 80);
     drawScales(g, 170, 190, 120, '#d6a84e');
-    g.fillStyle = '#d6a84e'; g.font = '600 34px Inter, sans-serif'; g.fillText('SEMINARIUM  ·  12.02.2027', 290, 170);
-    g.fillStyle = '#ffffff'; g.font = '600 92px "Playfair Display", Georgia, serif'; g.fillText('AI Act w praktyce', 290, 280);
-    g.fillStyle = '#c3d1e3'; g.font = '400 38px Inter, sans-serif'; g.fillText('Obowiązki dostawców systemów wysokiego ryzyka', 290, 350);
+    g.fillStyle = '#d6a84e'; g.font = '600 30px Inter, sans-serif'; g.letterSpacing = '6px'; g.fillText('SEMINARIUM  ·  12.02.2027', 290, 170); g.letterSpacing = '0px';
+    g.fillStyle = '#ffffff'; g.font = '500 96px "Playfair Display", Georgia, serif'; g.fillText('AI Act w praktyce', 290, 280);
+    g.fillStyle = '#c3d1e3'; g.font = 'italic 500 40px "Playfair Display", Georgia, serif'; g.fillText('Obowiązki dostawców systemów wysokiego ryzyka', 290, 350);
     g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(290, 450, 1180, 2);
     g.fillStyle = '#ffffff'; g.font = '500 32px Inter, sans-serif';
     ['10:00   Otwarcie — Centrum Prawa Nowych Technologii', '10:30   Klasyfikacja systemów AI', '12:00   Dokumentacja i nadzór człowieka', '13:30   Dyskusja z praktykami'].forEach((t, i) => g.fillText(t, 290, 520 + i * 52));
@@ -552,11 +564,11 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     g.fillStyle = '#0b305a'; g.fillRect(0, 0, w, h);
     g.strokeStyle = 'rgba(201,162,74,.35)'; g.lineWidth = 2; g.strokeRect(40, 40, w - 80, h - 80);
     drawScales(g, 170, 190, 120, '#d6a84e');
-    g.fillStyle = '#d6a84e'; g.font = '600 34px Inter, sans-serif'; g.fillText(tag, 290, 170);
-    g.fillStyle = '#ffffff'; g.font = '600 84px "Playfair Display", Georgia, serif'; g.fillText(title, 290, 275);
-    g.fillStyle = '#c3d1e3'; g.font = '400 38px Inter, sans-serif'; g.fillText(sub, 290, 345);
+    g.fillStyle = '#d6a84e'; g.font = '600 30px Inter, sans-serif'; g.letterSpacing = '6px'; g.fillText(tag, 290, 170); g.letterSpacing = '0px';
+    g.fillStyle = '#ffffff'; g.font = '500 88px "Playfair Display", Georgia, serif'; g.fillText(title, 290, 275);
+    g.fillStyle = '#c3d1e3'; g.font = 'italic 500 40px "Playfair Display", Georgia, serif'; g.fillText(sub, 290, 345);
     g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(290, 450, 1180, 2);
-    g.fillStyle = '#ffffff'; g.font = '500 32px Inter, sans-serif'; lines.forEach((t, i) => g.fillText(t, 290, 520 + i * 52));
+    g.font = '400 33px Inter, sans-serif'; lines.forEach((t, i) => { g.fillStyle = '#d6a84e'; g.fillRect(290, 509 + i * 56, 18, 3); g.fillStyle = '#ffffff'; g.fillText(t, 326, 520 + i * 56); });
   });
   const slides = [screenTex,
     slide('KLASYFIKACJA  ·  ART. 6', 'Kiedy system AI jest', 'wysokiego ryzyka? Załącznik III i produkty regulowane', ['Biometria · infrastruktura krytyczna · edukacja', 'Zatrudnienie · dostęp do usług · wymiar sprawiedliwości', 'Wyjątek z art. 6 ust. 3 — wąskie zadania proceduralne']),

@@ -217,7 +217,9 @@ function renderHotspots(list) {
       el.innerHTML = '<i></i><span></span>'; el.addEventListener('click', () => HS_ACTIONS[h.id]?.());
       layer.appendChild(el); hsEls[h.id] = el;
     }
-    if (h.visible) {
+    // nie pokazuj punktów pod nagłówkiem (logo, przyciski) ani pod dolnym panelem na telefonie
+    const topBar = mqMobile.matches ? 112 : 96, bottom = mqMobile.matches ? window.innerHeight * 0.46 : window.innerHeight - 20;
+    if (h.visible && h.y > topBar && h.y < bottom) {
       el.removeAttribute('data-hidden');
       const lw = el.offsetWidth || 180, W = window.innerWidth, rightRoom = W - (mqMobile.matches ? 12 : 70);
       el.classList.toggle('flip', h.x + lw > rightRoom && h.x - lw > 8);

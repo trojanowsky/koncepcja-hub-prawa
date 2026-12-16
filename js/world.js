@@ -1,6 +1,6 @@
 // Makieta 3D: klasycystyczna fasada (prawo) i nowoczesne wnętrze (technologia).
 import * as THREE from 'three';
-import { place, glowBulbs, setLite, instances } from './props.js?v=7';
+import { place, glowBulbs, setLite, setSaver, instances } from './props.js?v=9';
 import { loadCrowd, animate } from './crowd.js?v=1';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -173,8 +173,16 @@ function walk(w, dt) {
 
 /* ======================================================================= */
 export async function createWorld(canvas, { mobile = false, onHotspots, onState } = {}) {
-  loadCrowd(mobile);
-  if (mobile) setLite(['street_lamp_01', 'GreenChair_01', 'WoodenChair_01', 'Sofa_01', 'sofa_02', 'modern_arm_chair_01', 'modern_coffee_table_01', 'coffee_table_round_01', 'CoffeeCart_01']);
+  // poziomy jakości: lite (telefony, słabe komputery, ?lite=1) i oszczędzanie pamięci (lite + Safari, które ma niski limit na kartę)
+  const q = new URLSearchParams(location.search).get('quality');
+  const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+  const lowEnd = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  const lite = q === 'high' ? false : (mobile || lowEnd || q === 'low' || /[?&]lite=1/.test(location.search));
+  const saver = q === 'high' ? false : (lite || isSafari || q === 'saver');
+  window.CPNT_QUALITY = lite ? 'lite' : saver ? 'saver' : 'full';
+  loadCrowd(lite);
+  setSaver(saver);
+  if (lite) setLite(['street_lamp_01', 'GreenChair_01', 'WoodenChair_01', 'Sofa_01', 'sofa_02', 'modern_arm_chair_01', 'modern_coffee_table_01', 'coffee_table_round_01', 'CoffeeCart_01']);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.5));   // Retina 2× podwajało pamięć buforów (Safari przeładowywał stronę)
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -183,6 +191,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
+  window.CPNT_DEBUG = { renderer, scene, THREE };   // do pomiarów wydajności z konsoli
   const camera = new THREE.PerspectiveCamera(mobile ? 52 : 38, 1, 0.1, 600);
   const pmrem = new THREE.PMREMGenerator(renderer);
   let envIn = pmrem.fromScene(new RoomEnvironment(), 0.04).texture, envOut = null;
@@ -232,7 +241,10 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const CHAIR = chairGeo();
   // tekstury CC0 na fasadzie, gzymsach i ścianach (UV w metrach, patrz worldUV)
   const TL = new THREE.TextureLoader(), TB = new URL('../assets/textures/', import.meta.url);
-  const pbrTex = (mats, slug, { rx = 1, ry = 1, color = 0xffffff, rough = null, normal = 1, maps = ['diff', 'nor_gl', 'rough'] } = {}) => {
+  // jeden plik = jedno wczytanie; kolejne użycia dostają klon (wspólne źródło → jedna kopia w pamięci karty)
+  { const cache = new Map(), raw = TL.loadAsync.bind(TL);
+    TL.loadAsync = (url, onProgress) => { if (!cache.has(url)) cache.set(url, raw(url, onProgress)); return cache.get(url).then(t => { const c = t.clone(); c.needsUpdate = true; return c; }); }; }
+  const pbrTex = (mats, slug, { rx = 1, ry = 1, color = 0xffffff, rough = null, normal = 1, maps = saver ? ['diff'] : ['diff', 'nor_gl', 'rough'] } = {}) => {
     const ld = (suf, srgb) => TL.loadAsync(new URL(`${slug}/${slug}_${suf}.jpg`, TB).href).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; });
     return Promise.all(maps.map(m => ld(m, m === 'diff'))).then(([map, nor, rgh]) => {
       for (const m of [].concat(mats)) {
@@ -532,7 +544,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   for (const [x, z] of [[-31, -8], [31, -8], [-36, -17], [36, -17]]) realTree(x, z, 1.2);
   leafCluster('LeafSet004', 3, 2, mobile ? 160 : 260, 62).then(t => { leafMat.map = t; leafMat.color.set(0xd8e0cc); leafMat.needsUpdate = true; }, e => console.warn('liście CC0:', e));
   leafCluster('LeafSet002', 3, 2, mobile ? 160 : 280, 70).then(t => { hedgeMat.map = t; hedgeMat.color.set(0xcfd8c2); hedgeMat.needsUpdate = true; }, e => console.warn('liście CC0:', e));
-  if (!mobile) {   // kępy trawy na trawnikach (Poly Haven grass_bermuda_01, instancje)
+  if (!saver) {   // kępy trawy na trawnikach (Poly Haven grass_bermuda_01, instancje)
     const tufts = [];
     for (const sg of [-1, 1]) {
       for (let i = 0; i < 700; i++) tufts.push({ x: sg * (24.3 + RT() * 14.4), y: 0.06, z: 6.3 + RT() * 25.4, ry: RT() * 6.28, s: 1.6 + RT() * 1.4 });
@@ -546,7 +558,8 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     const warn = e => console.warn('model CC0:', e), sh = !mobile;
     const lamp = (x, z, ry = 0) => place(outside, 'street_lamp_01', { x, z, ry, s: 1.15, shadow: sh, fix: glowBulbs }).catch(warn);
     for (const [x, z] of [[-12, 11], [12, 11], [-24, 11], [24, 11], [-6, 26], [6, 26]]) lamp(x, z);
-    for (let x = -88; x <= 88; x += 16) { lamp(x, 39.6, Math.PI); lamp(x + 8, 49.6, 0); }
+    const pole = (x, z) => { const g = new THREE.Group(); g.position.set(x, 0, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 4.2, 8), M.pole); p.position.y = 2.1; const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), M.lamp); b.position.y = 4.3; g.add(p, b); outside.add(g); };
+    for (let x = -88; x <= 88; x += 16) for (const [xx, z, r] of [[x, 39.6, Math.PI], [x + 8, 49.6, 0]]) (!saver && Math.abs(xx) < 42 ? lamp(xx, z, r) : pole(xx, z));
     for (const sx of [-3.35, 3.35]) place(outside, 'street_lamp_02', { x: sx, y: 3.0, z: RZ, raw: true, s: 1.1, shadow: false, fix: glowBulbs }).catch(warn);
     place(outside, 'gothic_statue', { x: 0, y: 1.62, z: 19, s: 1.25, center: true, shadow: sh }).catch(warn);
     const BENCH_HIDE = /^(seat_bench|suspended_support_02|connector_.*)$/;
@@ -899,7 +912,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const potGeo = new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.24, 0), new THREE.Vector2(0.3, 0.06), new THREE.Vector2(0.33, 0.55), new THREE.Vector2(0.35, 0.58), new THREE.Vector2(0.31, 0.58), new THREE.Vector2(0.3, 0.52), new THREE.Vector2(0, 0.52)], 32);
   const PLANT_VAR = { tree: ['pachira_aquatica_01', ['a', 'b', 'c', 'd'], 1.0], leafy: ['calathea_orbifolia_01', ['a', 'b', 'c', 'd', 'e'], 1.9] };
   const addPlantIn = (kind, x, z, sc = 1, y = 0) => {
-    if (PLANT_VAR[kind] && !mobile) {
+    if (PLANT_VAR[kind] && !lite) {
       const [slug, vars, ps] = PLANT_VAR[kind], v = vars[Math.floor(RI() * vars.length)], ph = (kind === 'tree' ? 0.58 : 0.4) * sc;
       const pot = new THREE.Mesh(potGeo, potMat); pot.position.set(x, y, z); pot.scale.set(sc * (kind === 'tree' ? 1 : 0.75), ph / 0.58, sc * (kind === 'tree' ? 1 : 0.75)); pot.castShadow = true; inside.add(pot);
       if (y === 0) blob(inside, x, z, 0.5 * sc);
@@ -979,12 +992,12 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const vase = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.09, 0.02), new THREE.Vector2(0.12, 0.18), new THREE.Vector2(0.06, 0.34), new THREE.Vector2(0.08, 0.4)], 24), new THREE.MeshStandardMaterial({ color: 0x0b305a, roughness: 0.25, metalness: 0.2 })); vase.position.set(-19.2, 0.82, -14.6); inside.add(vase);
   // tekstury PBR CC0 (Poly Haven, ambientCG): podmieniają tekstury z canvasa dopiero po wczytaniu
   {
-    const TL = new THREE.TextureLoader(), TB = new URL('../assets/textures/', import.meta.url);
+    const TB = new URL('../assets/textures/', import.meta.url);
     const pbr = (mats, slug, rx, ry, { color = 0xffffff, rough = null, normal = 1 } = {}) => {
       const ld = (suf, srgb) => TL.loadAsync(new URL(`${slug}/${slug}_${suf}.jpg`, TB).href).then(t => { tiled(t, rx, ry); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; });
-      Promise.all([ld('diff', true), ld('nor_gl'), ld('rough')]).then(([map, nor, rgh]) => {
+      Promise.all(saver ? [ld('diff', true)] : [ld('diff', true), ld('nor_gl'), ld('rough')]).then(([map, nor, rgh]) => {
         for (const m of [].concat(mats)) {
-          m.map = map; m.normalMap = nor; m.normalScale.set(normal, normal); m.roughnessMap = rgh; m.color.set(color);
+          m.map = map; if (nor) { m.normalMap = nor; m.normalScale.set(normal, normal); } if (rgh) m.roughnessMap = rgh; m.color.set(color);
           if (rough !== null) m.roughness = rough; m.needsUpdate = true;
         }
       }, e => console.warn('tekstura CC0:', slug, e));
@@ -1021,7 +1034,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     lp.build(inside);
     const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.3, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xf4ead4, emissive: 0xffd9a0, emissiveIntensity: 0.6, side: THREE.DoubleSide })); fl.position.set(-22.0, 1.68, -4.3); inside.add(fl);
     const W = e => console.warn('model CC0:', e);
-    place(inside, 'sofa_02', { x: -20.2, z: -4.45, s: 1.15, center: true, shadow: !mobile }).catch(W);
+    place(inside, 'sofa_02', { x: -20.2, z: -4.45, ry: Math.PI, s: 1.15, center: true, shadow: !mobile }).catch(W);
     place(inside, 'coffee_table_round_01', { x: -20.2, z: -6.3, s: 0.96, center: true, shadow: !mobile }).catch(W);
     place(inside, 'modern_arm_chair_01', { x: -22.0, z: -6.3, ry: Math.PI / 2, center: true, shadow: !mobile }).catch(W);
     place(inside, 'modern_arm_chair_01', { x: -18.4, z: -6.3, ry: -Math.PI / 2, center: true, shadow: !mobile }).catch(W);
@@ -1378,7 +1391,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   /* --------- moduły pomieszczeń (js/rooms/*.js): każdy eksportuje build(ctx) --------- */
   const modTicks = [];
   const ctx = {
-    THREE, scene, camera, renderer, inside, outside, mobile, M, Parts, worldUV, mergeGeometries, rng, RI,
+    THREE, scene, camera, renderer, inside, outside, mobile: lite, saver, M, Parts, worldUV, mergeGeometries, rng, RI,
     place, instances, glowBulbs, pbrTex, TL, TB, canvasTex, drawScales, blob,
     sit, stand, thing, seated, addChair, addPlantIn, tintGeo, PERSON_MAT, PLANT_MAT, makePerson, bakePerson, randomLook, plantGeo, furnitureGeo,
     LAPTOP, CUP, walnut, leather, greenLeather, marble, animate, crowdIn, walk, makePath,

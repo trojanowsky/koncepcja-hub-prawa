@@ -77,3 +77,4 @@ Street lamps, benches, statue, library and court furniture, terrain and building
 Round 3 (furniture, city backgrounds and facades, vegetation): see [credits/round3_furniture.md](credits/round3_furniture.md), [credits/round3_city.md](credits/round3_city.md), [credits/round3_nature_people.md](credits/round3_nature_people.md). Background panorama "Zwinger Night" by Greg Zaal, https://polyhaven.com/a/zwinger_night, CC0 1.0 (tonemapped JPG, also resized to 4k for phones).
 
 Note (2026-12-16): all model textures in assets/models/props/*/textures were downscaled to max 512 px (file names unchanged) to keep GPU memory low; the background panorama is served at 4k.
+Note: terrain/wall normal maps in assets/textures downscaled to 512 px (2026-12-16).

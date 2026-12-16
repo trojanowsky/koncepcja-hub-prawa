@@ -1,6 +1,7 @@
 // Makieta 3D: klasycystyczna fasada (prawo) i nowoczesne wnętrze (technologia).
 import * as THREE from 'three';
 import { place } from './props.js?v=1';
+import { loadCrowd, animate } from './crowd.js?v=1';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -149,6 +150,7 @@ function walk(w, dt) {
 
 /* ======================================================================= */
 export async function createWorld(canvas, { mobile = false, onHotspots, onState } = {}) {
+  loadCrowd(mobile);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -400,6 +402,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   for (let i = 0; i < (mobile ? 1 : 2); i++) crowdOut.push({ who: person(outside), kind: 'path', p: entryB, s: i * entryB.L / 2 + 5, v: 1.05, ph: i + 7, hide: entryB.L - 1.4 });
   const group = (n, x, z, rot) => { for (let i = 0; i < n; i++) { const q = person(outside); const a = rot + (i / n) * Math.PI * 2; q.root.position.set(x + Math.cos(a) * 0.62, 0, z + Math.sin(a) * 0.62); q.root.rotation.y = Math.atan2(x - q.root.position.x, z - q.root.position.z); talkOut.push(q); } };
   group(3, -9, 8, 0.3); group(2, 10, 6.5, 2); group(2, 3.5, 4.6, 3);
+  crowdOut.forEach((w, i) => animate(w.who, i)); talkOut.forEach((q, i) => animate(q, i + 3));
   // gwiazdy i niebo
   const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -1015,6 +1018,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   crowdIn.push({ who: stand(0, 0, 0), kind: 'ell', cx: 18, cz: -31, rx: 3.2, rz: 3.2, a: 0, sp: 0.22, ph: 9 });
   crowdIn.push({ who: stand(0, 0, 0), kind: 'ell', cx: 21.2, cz: -8.5, rx: 5.6, rz: 3.0, a: 1.2, sp: 0.16, ph: 11 });
   for (let i = 0; i < 2; i++) crowdIn.push({ who: stand(0, 0, 0), kind: 'ell', cx: 18, cz: -31, rx: 3.2, rz: 3.2, a: (i + 1) * 2.094, sp: 0.22, ph: 13 + i });
+  crowdIn.forEach((w, i) => animate(w.who, i + 5)); talkers.forEach((q, i) => animate(q, i + 1));
 
   // światła wnętrza
   inside.add(new THREE.HemisphereLight(0xfffaf0, 0xcfc4b0, 1.05));

@@ -238,7 +238,8 @@ function buildFacade(ctx) {
     // kostkowanie (ząbki) pod koroną gzymsu
     const dent = (x0, z0, x1, z1, nx, nz) => {
       const L = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(-(z1 - z0), x1 - x0), m = 0.4, n = Math.floor((L - 2 * m) / 0.2);
-      for (let i = 0; i <= n; i++) { const t = (m + i * 0.2) / L; box(TR, 0.1, 0.14, 0.15, x0 + (x1 - x0) * t + nx * 0.195, 15.12, z0 + (z1 - z0) * t + nz * 0.195, ry); }
+      // ciągły pas zamiast setek drobnych klocków: z dystansu wygląda tak samo, a nie migocze (aliasing)
+      if (n > 0) { const ta = m / L, tb = (m + n * 0.2) / L, cx = x0 + (x1 - x0) * (ta + tb) / 2, cz = z0 + (z1 - z0) * (ta + tb) / 2; box(TR, (tb - ta) * L + 0.1, 0.14, 0.13, cx + nx * 0.185, 15.12, cz + nz * 0.185, ry); }
     };
     dent(-XW, 0, -9.3, 0, 0, 1); dent(9.3, 0, XW, 0, 0, 1); dent(-9.3, 2.8, 9.3, 2.8, 0, 1);
     dent(-9.3, 0, -9.3, 2.8, -1, 0); dent(9.3, 2.8, 9.3, 0, 1, 0);

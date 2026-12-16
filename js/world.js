@@ -546,9 +546,8 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
       if (RC2() < 0.72) { P2.plane(RC2() < 0.65 ? shopMat : M.glassDark, cw * 0.78, 2.6, x, 1.65, 0.02); P2.box(M.trim, cw * 0.86, 0.12, 0.14, x, 3.02, 0.06); }
       for (let f = 1; f < floors; f++) {
         const y = 1.2 + f * 3.4 + 1.1, r = RC2();
-        P2.plane(r < 0.38 ? warmWin : r < 0.48 ? coolWin : M.glassDark, 1.15, 1.85, x, y, 0.02);
+        P2.plane(r < 0.38 ? warmWin : r < 0.48 ? coolWin : M.glassDark, 1.15, 1.85, x, y, 0.06);
         P2.box(M.trim, 1.4, 0.12, 0.2, x, y + 1.02, 0.08); P2.box(M.trim, 1.45, 0.08, 0.28, x, y - 0.98, 0.1);
-        P2.box(M.mullion, 0.05, 1.85, 0.04, x, y, 0.04);
       }
     }
     const g = new THREE.Group(); g.position.set(ox, 0, oz); g.rotation.y = rot; C.add(g);
@@ -1401,7 +1400,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     scene.environmentIntensity = v ? 0.55 : (envOut ? 0.6 : 0.25);
     renderer.toneMappingExposure = v ? 0.88 : 1.05;
     if (ao) ao.enabled = v && aoWanted;
-    if (bloom) { bloom.strength = v ? 0.2 : 0.3; bloom.threshold = v ? 1.25 : 1.05; }
+    if (bloom) { bloom.strength = v ? 0.2 : 0.18; bloom.threshold = v ? 1.25 : 1.3; }
     onState && onState({ inside: v });
   }
 
@@ -1422,7 +1421,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     pX += (ptrX - pX) * Math.min(1, dt * 2); pY += (ptrY - pY) * Math.min(1, dt * 2);
     const u = clamp(uCur / N, 0, 1);
     curPos.getPoint(u, tmpP); curTgt.getPoint(u, tmpT);
-    tmpP.x += pX * 0.5; tmpP.y += pY * 0.3;
+    tmpP.x += pX * 0.35; tmpP.y += pY * 0.2;
     camera.position.copy(tmpP); camera.lookAt(tmpT);
 
     const z = tmpP.z, y = tmpP.y, ax = Math.abs(tmpP.x);

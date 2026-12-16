@@ -30,19 +30,32 @@ $$('.a11y-opt').forEach(b => {
 
 /* ---------- okna (dialog) ---------- */
 const modal = $('#modal'), modalBody = $('#modal-body');
-function openModal(id) {
+// okna z historią: szczegóły otwierane z wnętrza okna mają przycisk „Wróć”
+let modalStack = [];
+function openModal(id, { back = false } = {}) {
   const tpl = document.getElementById(id); if (!tpl) return;
+  if (!back) { if (modal.open && modalStack.length && modalStack[modalStack.length - 1] !== id) modalStack.push(id); else if (!modal.open) modalStack = [id]; }
   modalBody.replaceChildren(tpl.content.cloneNode(true));
+  if (modalStack.length > 1) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'm-back'; b.textContent = '← Wróć';
+    b.addEventListener('click', () => { modalStack.pop(); openModal(modalStack[modalStack.length - 1], { back: true }); });
+    modalBody.prepend(b);
+  }
   modalBody.scrollTop = 0;
   if (!modal.open) modal.showModal();
   if (id === 'tpl-quiz') startQuiz($('#quiz', modalBody));
+  const h = $('#modal-title', modalBody); if (h && modalStack.length > 1) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }
+modal.addEventListener('close', () => { modalStack = []; });
+// pozycje-karty otwierane klawiaturą (Enter/Spacja)
+document.addEventListener('keydown', e => { const o = e.target.closest && e.target.closest('[data-open][role="button"]'); if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal(o.dataset.open); } });
 modal.addEventListener('click', e => {
   if (e.target === modal) modal.close();
   const c = e.target.closest('[data-close]'); if (c) modal.close();
 });
 document.addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openModal(o.dataset.open); }
+  const o = e.target.closest('[data-open]'); const inner = e.target.closest('a,button');
+  if (o && !(inner && inner !== o && o.contains(inner))) { e.preventDefault(); openModal(o.dataset.open); }
   const q = e.target.closest('[data-quiz]'); if (q) openModal('tpl-quiz');
   const t = e.target.closest('[data-topic]'); if (t) prefillTopic(t.dataset.topic);
 });

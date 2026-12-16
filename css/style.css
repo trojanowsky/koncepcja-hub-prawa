@@ -356,3 +356,16 @@ html{overflow-x:clip}
 .k-sec{font-size:.82rem!important;margin:8px 0 0}
 .k-sec b{color:var(--navy);margin-right:4px}
 .doc a,.pubs a,.fine a{color:var(--gold);text-decoration:underline}
+
+/* klikalne karty w oknach: szczegóły i źródła */
+.card{cursor:pointer;position:relative;transition:transform .25s var(--ease),box-shadow .25s,background .25s;text-decoration:none;color:inherit;display:block}
+.events li.card{display:grid}
+.card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(4,15,30,.45);background:#fff}
+.card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.courses .card::after,.events .card .ev-t::after{content:" →";color:var(--gold);font-weight:700}
+.card-go{display:block;margin-top:6px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.pub-link{display:block;text-decoration:none;color:inherit;padding:4px 0;border-radius:8px;transition:background .2s}
+.pub-link:hover b{text-decoration:underline}
+.m-back{background:none;border:0;padding:0 0 12px;font:inherit;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);cursor:pointer}
+.m-back:hover{text-decoration:underline}
+.courses > a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}

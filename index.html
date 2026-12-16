@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=55">
+<link rel="stylesheet" href="css/style.css?v=56">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -398,9 +398,9 @@
   <p class="role">Kalendarz <span class="tag-sample">przykład</span></p>
   <h2 id="modal-title">Wydarzenia Centrum</h2>
   <ul class="events">
-    <li><time datetime="2027-02-12"><b>12</b>lut 2027</time><div><span class="ev-type">Seminarium</span><p class="ev-t">AI Act w praktyce: obowiązki dostawców systemów wysokiego ryzyka</p><p class="ev-d">Dla działów prawnych, compliance i zespołów produktowych.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20AI%20Act%20w%20praktyce">Zapisz się</a></li>
-    <li><time datetime="2027-03-18"><b>18</b>mar 2027</time><div><span class="ev-type">Warsztaty</span><p class="ev-t">DORA i odporność cyfrowa sektora finansowego</p><p class="ev-d">Warsztaty praktyczne we współpracy z Code &amp; Pepper.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20Warsztaty%20DORA">Zapisz się</a></li>
-    <li><time datetime="2027-05-20"><b>20</b>maj 2027</time><div><span class="ev-type">Konferencja</span><p class="ev-t">Prawo. Technologia. Przyszłość. — doroczna konferencja CPNT</p><p class="ev-d">Nauka, biznes i administracja o regulacji nowych technologii.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20Konferencja%20CPNT">Zapisz się</a></li>
+    <li class="card" role="button" tabindex="0" data-open="tpl-d-ev-aiact"><time datetime="2027-02-12"><b>12</b>lut 2027</time><div><span class="ev-type">Seminarium</span><p class="ev-t">AI Act w praktyce: obowiązki dostawców systemów wysokiego ryzyka</p><p class="ev-d">Dla działów prawnych, compliance i zespołów produktowych.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20AI%20Act%20w%20praktyce">Zapisz się</a></li>
+    <li class="card" role="button" tabindex="0" data-open="tpl-d-ev-dora"><time datetime="2027-03-18"><b>18</b>mar 2027</time><div><span class="ev-type">Warsztaty</span><p class="ev-t">DORA i odporność cyfrowa sektora finansowego</p><p class="ev-d">Warsztaty praktyczne we współpracy z Code &amp; Pepper.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20Warsztaty%20DORA">Zapisz się</a></li>
+    <li class="card" role="button" tabindex="0" data-open="tpl-d-ev-konf"><time datetime="2027-05-20"><b>20</b>maj 2027</time><div><span class="ev-type">Konferencja</span><p class="ev-t">Prawo. Technologia. Przyszłość. — doroczna konferencja CPNT</p><p class="ev-d">Nauka, biznes i administracja o regulacji nowych technologii.</p></div><a class="btn btn-sm" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20Konferencja%20CPNT">Zapisz się</a></li>
   </ul>
 </template>
 <template id="tpl-szkolenia">
@@ -408,9 +408,9 @@
   <h2 id="modal-title">Szkolenia dla specjalistów</h2>
   <p>Podnosimy kwalifikacje prawników, menedżerów i zespołów technologicznych. Programy dopasowujemy do potrzeb organizacji.</p>
   <div class="courses">
-    <div><span class="ev-type">Szkolenie zamknięte</span><p class="ev-t">Zgodność z AI Act w organizacji</p><p class="ev-d">Klasyfikacja systemów AI, obowiązki i dokumentacja, mapa wdrożenia.</p></div>
-    <div><span class="ev-type">Warsztaty</span><p class="ev-t">Umowy IT i komercjalizacja B+R</p><p class="ev-d">Licencje i przeniesienie praw, spółki spin-off, przykłady z praktyki.</p></div>
-    <div><span class="ev-type">Program dedykowany</span><p class="ev-t">Prawo nowych technologii dla zarządów</p><p class="ev-d">Przegląd regulacji UE, ryzyka prawne projektów IT, sesja z ekspertami.</p></div>
+    <div class="card" role="button" tabindex="0" data-open="tpl-d-sz-aiact"><span class="ev-type">Szkolenie zamknięte</span><p class="ev-t">Zgodność z AI Act w organizacji</p><p class="ev-d">Klasyfikacja systemów AI, obowiązki i dokumentacja, mapa wdrożenia.</p></div>
+    <div class="card" role="button" tabindex="0" data-open="tpl-d-sz-umowy"><span class="ev-type">Warsztaty</span><p class="ev-t">Umowy IT i komercjalizacja B+R</p><p class="ev-d">Licencje i przeniesienie praw, spółki spin-off, przykłady z praktyki.</p></div>
+    <div class="card" role="button" tabindex="0" data-open="tpl-d-sz-zarzady"><span class="ev-type">Program dedykowany</span><p class="ev-t">Prawo nowych technologii dla zarządów</p><p class="ev-d">Przegląd regulacji UE, ryzyka prawne projektów IT, sesja z ekspertami.</p></div>
   </div>
   <a class="btn btn-navy" href="#kontakt" data-topic="Szkolenia" data-close>Zapytaj o termin</a>
 </template>
@@ -436,21 +436,96 @@
   <p class="role">Sala rozpraw symulowanych</p>
   <h2 id="modal-title">Moot court na Wydziale</h2>
   <div class="courses">
-    <div><span class="ev-type">Jessup 2026</span><p class="ev-t">Zwycięstwo w rundach krajowych</p><p class="ev-d">21 lutego 2026 r. drużyna UW wygrała krajowy finał z UJ i reprezentowała Polskę w Waszyngtonie (29 marca – 4 kwietnia 2026 r.).</p></div>
-    <div><span class="ev-type">Vis Moot</span><p class="ev-t">33. edycja, Wiedeń 2026</p><p class="ev-d">Drużyna WPiA startuje nieprzerwanie od 2009 r.; koordynuje ją University of Warsaw Moot Association.</p></div>
+    <a class="card" href="https://www4.wpia.uw.edu.pl/pl/aktualnosci/studenci-wpia-uw-zwyciezyli-w-rundach-krajowych-konkursu-the-phillip-c-jessup-international-law-moot-court-competition" target="_blank" rel="noopener"><span class="ev-type">Jessup 2026</span><p class="ev-t">Zwycięstwo w rundach krajowych</p><p class="ev-d">21 lutego 2026 r. drużyna UW wygrała krajowy finał z UJ i reprezentowała Polskę w Waszyngtonie (29 marca – 4 kwietnia 2026 r.).</p><span class="card-go">Czytaj w aktualnościach WPiA ↗</span></a>
+    <a class="card" href="https://www4.wpia.uw.edu.pl/pl/aktualnosci/osiagniecia-druzyny-wydzialu-prawa-i-administracji-uniwersytetu-warszawskiego-w-33-edycji-willem-c-vis-international-commercial-arbitration-moot-v1" target="_blank" rel="noopener"><span class="ev-type">Vis Moot</span><p class="ev-t">33. edycja, Wiedeń 2026</p><p class="ev-d">Drużyna WPiA startuje nieprzerwanie od 2009 r.; koordynuje ją University of Warsaw Moot Association.</p><span class="card-go">Czytaj w aktualnościach WPiA ↗</span></a>
     <div><span class="ev-type">Propozycja <span class="tag-sample">przykład</span></span><p class="ev-t">Moot court Centrum</p><p class="ev-d">Semestralny konkurs z prawa nowych technologii: drużyny 3–4 osób, pisma, rozprawa przed ekspertami, certyfikat.</p></div>
   </div>
   <p class="fine">Źródła: <a href="https://www4.wpia.uw.edu.pl/pl/aktualnosci/studenci-wpia-uw-zwyciezyli-w-rundach-krajowych-konkursu-the-phillip-c-jessup-international-law-moot-court-competition" target="_blank" rel="noopener">Jessup 2026</a> · <a href="https://www4.wpia.uw.edu.pl/pl/aktualnosci/osiagniecia-druzyny-wydzialu-prawa-i-administracji-uniwersytetu-warszawskiego-w-33-edycji-willem-c-vis-international-commercial-arbitration-moot-v1" target="_blank" rel="noopener">Vis Moot 2026</a> (aktualności WPiA).</p>
   <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Moot%20court%20Centrum">Zapytaj o moot court Centrum</a>
+</template>
+<template id="tpl-d-ev-aiact">
+  <p class="role">Seminarium <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">AI Act w praktyce: obowiązki dostawców systemów wysokiego ryzyka</h2>
+  <dl class="doc"><dt>Termin</dt><dd>12 lutego 2027 r., 10:00–14:30</dd><dt>Miejsce</dt><dd>Collegium Iuridicum I, ul. Krakowskie Przedmieście 26/28, Warszawa</dd><dt>Dla kogo</dt><dd>Działy prawne, compliance, zespoły produktowe i inżynierskie</dd><dt>Udział</dt><dd>Bezpłatny, po rejestracji (liczba miejsc ograniczona)</dd></dl>
+  <p>Praktyczne seminarium o tym, jak przygotować organizację na obowiązki z rozporządzenia o sztucznej inteligencji: od klasyfikacji systemu, przez dokumentację, po nadzór człowieka.</p>
+  <h3 class="mini-h">Program</h3>
+  <ul class="pubs"><li><b>10:00</b><span>Otwarcie — Centrum Prawa Nowych Technologii</span></li><li><b>10:30</b><span>Klasyfikacja systemów AI: art. 6 i załącznik III</span></li><li><b>12:00</b><span>Dokumentacja techniczna i nadzór człowieka</span></li><li><b>13:30</b><span>Dyskusja z praktykami</span></li></ul>
+  <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20AI%20Act%20w%20praktyce">Zapisz się</a>
+</template>
+<template id="tpl-d-ev-dora">
+  <p class="role">Warsztaty <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">DORA i odporność cyfrowa sektora finansowego</h2>
+  <dl class="doc"><dt>Termin</dt><dd>18 marca 2027 r., 9:30–15:00</dd><dt>Miejsce</dt><dd>Collegium Iuridicum I, Warszawa</dd><dt>Dla kogo</dt><dd>Banki, instytucje płatnicze, dostawcy usług ICT dla finansów</dd><dt>Format</dt><dd>Warsztaty praktyczne na kazusach</dd></dl>
+  <p>Warsztaty z rozporządzenia DORA: zarządzanie ryzykiem ICT, zgłaszanie incydentów, testy odporności i umowy z dostawcami technologii.</p>
+  <h3 class="mini-h">Program</h3>
+  <ul class="pubs"><li><b>9:30</b><span>Ramy DORA i nadzór</span></li><li><b>11:00</b><span>Incydenty ICT: klasyfikacja i raportowanie</span></li><li><b>12:30</b><span>Umowy z zewnętrznymi dostawcami ICT</span></li><li><b>14:00</b><span>Kazus: incydent w systemie płatniczym</span></li></ul>
+  <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20Warsztaty%20DORA">Zapisz się</a>
+</template>
+<template id="tpl-d-ev-konf">
+  <p class="role">Konferencja <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Prawo. Technologia. Przyszłość. — doroczna konferencja CPNT</h2>
+  <dl class="doc"><dt>Termin</dt><dd>20 maja 2027 r.</dd><dt>Miejsce</dt><dd>Warszawa, kampus główny UW</dd><dt>Dla kogo</dt><dd>Nauka, biznes i administracja publiczna</dd><dt>Udział</dt><dd>Rejestracja obowiązkowa</dd></dl>
+  <p>Doroczne spotkanie środowiska prawa nowych technologii: regulacja AI, ochrona danych, cyberbezpieczeństwo i komercjalizacja wyników badań.</p>
+  <h3 class="mini-h">Program</h3>
+  <ul class="pubs"><li><b>Panel I</b><span>Regulacja sztucznej inteligencji w UE</span></li><li><b>Panel II</b><span>Prawa podstawowe a automatyzacja decyzji</span></li><li><b>Panel III</b><span>Uczelnia, biznes i państwo — współpraca B+R</span></li><li><b>Wieczór</b><span>Networking</span></li></ul>
+  <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zapis%3A%20Konferencja%20CPNT">Zapisz się</a>
+</template>
+<template id="tpl-d-sz-aiact">
+  <p class="role">Szkolenie zamknięte <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Zgodność z AI Act w organizacji</h2>
+  <p>Szkolenie dopasowane do systemów AI, które organizacja rozwija lub stosuje.</p>
+  <dl class="doc"><dt>Czas</dt><dd>1 dzień (6 godzin)</dd><dt>Forma</dt><dd>Stacjonarnie w organizacji lub online</dd><dt>Dla kogo</dt><dd>Zarząd, prawnicy, compliance, product ownerzy</dd><dt>Efekt</dt><dd>Mapa obowiązków i plan wdrożenia dla Twoich systemów</dd></dl>
+  <h3 class="mini-h">Moduły</h3>
+  <ol class="tasks"><li>Kiedy system AI podlega AI Act — definicje i role</li><li>Klasyfikacja: praktyki zakazane, wysokie ryzyko, obowiązki przejrzystości</li><li>Dokumentacja, zarządzanie ryzykiem i nadzór człowieka</li><li>Plan wdrożenia i odpowiedzialności w organizacji</li></ol>
+  <a class="btn btn-navy" href="#kontakt" data-topic="Szkolenia" data-close>Zapytaj o termin</a>
+</template>
+<template id="tpl-d-sz-umowy">
+  <p class="role">Warsztaty <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Umowy IT i komercjalizacja B+R</h2>
+  <p>Jak bezpiecznie licencjonować oprogramowanie i wyniki badań oraz przenosić je do spółek.</p>
+  <dl class="doc"><dt>Czas</dt><dd>2 × 4 godziny</dd><dt>Forma</dt><dd>Warsztaty na wzorach umów</dd><dt>Dla kogo</dt><dd>Prawnicy, centra transferu technologii, start-upy</dd><dt>Efekt</dt><dd>Gotowe klauzule i lista kontrolna</dd></dl>
+  <h3 class="mini-h">Moduły</h3>
+  <ol class="tasks"><li>Licencje i przeniesienie autorskich praw majątkowych</li><li>Umowy wdrożeniowe i utrzymaniowe (SLA)</li><li>Spółki spin-off i komercjalizacja na uczelni</li><li>Dane i AI w umowach IT</li></ol>
+  <a class="btn btn-navy" href="#kontakt" data-topic="Szkolenia" data-close>Zapytaj o termin</a>
+</template>
+<template id="tpl-d-sz-zarzady">
+  <p class="role">Program dedykowany <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Prawo nowych technologii dla zarządów</h2>
+  <p>Skondensowany przegląd regulacji UE, które realnie dotyczą firm technologicznych i finansowych.</p>
+  <dl class="doc"><dt>Czas</dt><dd>3 spotkania po 3 godziny</dd><dt>Forma</dt><dd>Sesje z ekspertami Centrum</dd><dt>Dla kogo</dt><dd>Zarządy i rady nadzorcze</dd><dt>Efekt</dt><dd>Przegląd ryzyk regulacyjnych firmy</dd></dl>
+  <h3 class="mini-h">Moduły</h3>
+  <ol class="tasks"><li>AI Act, RODO i Data Act — co musi wiedzieć zarząd</li><li>DORA i NIS2: odporność cyfrowa i odpowiedzialność</li><li>Ryzyka prawne projektów IT i nadzór nad dostawcami</li></ol>
+  <a class="btn btn-navy" href="#kontakt" data-topic="Szkolenia" data-close>Zapytaj o termin</a>
+</template>
+<template id="tpl-d-st-kolo">
+  <p class="role">Dla studentów · Koło naukowe <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Prawo i AI w praktyce</h2>
+  <p>Spotkania dla studentów i doktorantów zainteresowanych prawem nowych technologii.</p>
+  <ul class="pubs"><li><b>Co robimy</b><span>Analizy orzeczeń i regulacji, debaty z praktykami, przygotowanie do konkursów</span></li><li><b>Kiedy</b><span>Spotkania co dwa tygodnie w semestrze</span></li><li><b>Kto</b><span>Studenci prawa, administracji, informatyki i kognitywistyki</span></li></ul>
+  <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Ko%C5%82o%20naukowe%20%E2%80%94%20zg%C5%82oszenie">Zgłoś się</a>
+</template>
+<template id="tpl-d-st-praktyki">
+  <p class="role">Dla studentów · Praktyki <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Staże w projektach Centrum</h2>
+  <p>Udział w projektach badawczych i ekspertyzach pod opieką ekspertów Centrum.</p>
+  <ul class="pubs"><li><b>Zadania</b><span>Kwerendy, analiza przepisów, przygotowanie materiałów analitycznych</span></li><li><b>Czas</b><span>Od 1 do 3 miesięcy, elastyczne godziny</span></li><li><b>Wymagania</b><span>Student(ka) od III roku, dobra znajomość angielskiego</span></li></ul>
+  <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Praktyki%20%E2%80%94%20zg%C5%82oszenie">Zgłoś się</a>
+</template>
+<template id="tpl-d-st-wolont">
+  <p class="role">Dla studentów · Wolontariat <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Konferencje i seminaria</h2>
+  <p>Pomoc przy organizacji wydarzeń Centrum i kontakt z ekspertami z branży.</p>
+  <ul class="pubs"><li><b>Zadania</b><span>Rejestracja uczestników, opieka nad prelegentami, relacje z wydarzeń</span></li><li><b>Korzyści</b><span>Zaświadczenie, networking, udział w wydarzeniach bez opłat</span></li><li><b>Kiedy</b><span>Według kalendarza wydarzeń Centrum</span></li></ul>
+  <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Wolontariat%20%E2%80%94%20zg%C5%82oszenie">Zgłoś się</a>
 </template>
 <template id="tpl-studenci">
   <p class="role">Dla studentów <span class="tag-sample">przykład</span></p>
   <h2 id="modal-title">Dołącz do Centrum</h2>
   <p>Szukasz miejsca, w którym prawo spotyka się z technologią? Centrum otwiera się na studentów i doktorantów.</p>
   <div class="courses">
-    <div><span class="ev-type">Koło naukowe</span><p class="ev-t">Prawo i AI w praktyce</p><p class="ev-d">Spotkania, analizy orzeczeń i regulacji, debaty z praktykami.</p></div>
-    <div><span class="ev-type">Praktyki</span><p class="ev-t">Staże w projektach</p><p class="ev-d">Udział w projektach badawczych i ekspertyzach Centrum.</p></div>
-    <div><span class="ev-type">Wolontariat</span><p class="ev-t">Konferencje i seminaria</p><p class="ev-d">Organizacja wydarzeń i kontakt z ekspertami z branży.</p></div>
+    <div class="card" role="button" tabindex="0" data-open="tpl-d-st-kolo"><span class="ev-type">Koło naukowe</span><p class="ev-t">Prawo i AI w praktyce</p><p class="ev-d">Spotkania, analizy orzeczeń i regulacji, debaty z praktykami.</p></div>
+    <div class="card" role="button" tabindex="0" data-open="tpl-d-st-praktyki"><span class="ev-type">Praktyki</span><p class="ev-t">Staże w projektach</p><p class="ev-d">Udział w projektach badawczych i ekspertyzach Centrum.</p></div>
+    <div class="card" role="button" tabindex="0" data-open="tpl-d-st-wolont"><span class="ev-type">Wolontariat</span><p class="ev-t">Konferencje i seminaria</p><p class="ev-d">Organizacja wydarzeń i kontakt z ekspertami z branży.</p></div>
   </div>
   <h3 class="mini-h">Zajęcia na Wydziale</h3>
   <ul class="pubs">
@@ -465,13 +540,13 @@
   <h2 id="modal-title">Publikacje i ekspertyzy</h2>
   <p>Wybór publikacji kierownika Centrum, prof. dr. hab. Adama Bosiackiego — autora ponad 150 prac. Publikacje, raporty i opinie Centrum będą dodawane tutaj, z filtrami według tematu i autora.</p>
   <ul class="pubs">
-    <li><b>Od naturalizmu do etatyzmu. Doktryny samorządu terytorialnego Drugiej Rzeczypospolitej 1918–1939</b><span>Warszawa 2006</span></li>
-    <li><b>Utopia – władza – prawo. Doktryna i koncepcje prawne bolszewickiej Rosji 1917–1921</b><span>wyd. II, Warszawa 2012</span></li>
-    <li><b>Konstytucjonalizm rosyjski. Historia i współczesność</b><span>z Hubertem Izdebskim, Warszawa 2013</span></li>
-    <li><b>Hans Kelsen, Czysta teoria prawa</b><span>redakcja naukowa i wstęp, Warszawa 2014</span></li>
-    <li><b>Normatywizm a współczesna nauka prawa</b><span>redakcja naukowa, Wolters Kluwer Polska, Warszawa 2017</span></li>
-    <li><b>Niemiecki urzędowy materiał w sprawie masowego mordu w Katyniu</b><span>redakcja naukowa, Wydawnictwo IPN, Warszawa 2020</span></li>
-    <li><b>Shaping Constitutional Conventions in the Past of Poland and the Practice of the Third Polish Republic (since 1989)</b><span>w: Uncodified Constitutions and the Question of Political Legitimacy, red. Ł. Perlikowski, Toruń 2022, s. 27–38</span></li>
+    <li><a class="pub-link" href="https://search.worldcat.org/search?q=Od%20naturalizmu%20do%20etatyzmu.%20Doktryny%20samorz%C4%85du%20terytorialnego%20Drugiej%20Rzeczypospolitej%201918%E2%80%931939" target="_blank" rel="noopener"><b>Od naturalizmu do etatyzmu. Doktryny samorządu terytorialnego Drugiej Rzeczypospolitej 1918–1939</b><span>Warszawa 2006</span><span class="card-go">Znajdź w katalogu bibliotek ↗</span></a></li>
+    <li><a class="pub-link" href="https://search.worldcat.org/search?q=Utopia%20%E2%80%93%20w%C5%82adza%20%E2%80%93%20prawo.%20Doktryna%20i%20koncepcje%20prawne%20bolszewickiej%20Rosji%201917%E2%80%931921" target="_blank" rel="noopener"><b>Utopia – władza – prawo. Doktryna i koncepcje prawne bolszewickiej Rosji 1917–1921</b><span>wyd. II, Warszawa 2012</span><span class="card-go">Znajdź w katalogu bibliotek ↗</span></a></li>
+    <li><a class="pub-link" href="https://search.worldcat.org/search?q=Konstytucjonalizm%20rosyjski.%20Historia%20i%20wsp%C3%B3%C5%82czesno%C5%9B%C4%87" target="_blank" rel="noopener"><b>Konstytucjonalizm rosyjski. Historia i współczesność</b><span>z Hubertem Izdebskim, Warszawa 2013</span><span class="card-go">Znajdź w katalogu bibliotek ↗</span></a></li>
+    <li><a class="pub-link" href="https://search.worldcat.org/search?q=Hans%20Kelsen%20%20Czysta%20teoria%20prawa" target="_blank" rel="noopener"><b>Hans Kelsen, Czysta teoria prawa</b><span>redakcja naukowa i wstęp, Warszawa 2014</span><span class="card-go">Znajdź w katalogu bibliotek ↗</span></a></li>
+    <li><a class="pub-link" href="https://search.worldcat.org/search?q=Normatywizm%20a%20wsp%C3%B3%C5%82czesna%20nauka%20prawa" target="_blank" rel="noopener"><b>Normatywizm a współczesna nauka prawa</b><span>redakcja naukowa, Wolters Kluwer Polska, Warszawa 2017</span><span class="card-go">Znajdź w katalogu bibliotek ↗</span></a></li>
+    <li><a class="pub-link" href="https://search.worldcat.org/search?q=Niemiecki%20urz%C4%99dowy%20materia%C5%82%20w%20sprawie%20masowego%20mordu%20w%20Katyniu" target="_blank" rel="noopener"><b>Niemiecki urzędowy materiał w sprawie masowego mordu w Katyniu</b><span>redakcja naukowa, Wydawnictwo IPN, Warszawa 2020</span><span class="card-go">Znajdź w katalogu bibliotek ↗</span></a></li>
+    <li><a class="pub-link" href="https://search.worldcat.org/search?q=Shaping%20Constitutional%20Conventions%20in%20the%20Past%20of%20Poland%20and%20the%20Practice%20of%20the%20Third%20Polish%20Republic%20%28since%201989%29" target="_blank" rel="noopener"><b>Shaping Constitutional Conventions in the Past of Poland and the Practice of the Third Polish Republic (since 1989)</b><span>w: Uncodified Constitutions and the Question of Political Legitimacy, red. Ł. Perlikowski, Toruń 2022, s. 27–38</span><span class="card-go">Znajdź w katalogu bibliotek ↗</span></a></li>
   </ul>
   <p class="fine">Pełny dorobek: <a href="https://pbn.nauka.gov.pl/core/#/person/view/5e709247878c28a047392e5a/current" target="_blank" rel="noopener">profil w Polskiej Bibliografii Naukowej</a> · <a href="https://wpia.uw.edu.pl/eksperci/adam-cezary-bosiacki" target="_blank" rel="noopener">profil eksperta WPiA</a>.</p>
 </template>
@@ -505,7 +580,7 @@
   </dl>
 </template>
 
-<script>window.CPNT_V = 55;</script>
-<script type="module" src="js/main.js?v=55"></script>
+<script>window.CPNT_V = 56;</script>
+<script type="module" src="js/main.js?v=56"></script>
 </body>
 </html>

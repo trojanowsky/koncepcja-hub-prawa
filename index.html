@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=32">
+<link rel="stylesheet" href="css/style.css?v=34">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -60,6 +60,8 @@
     <li><a href="#pracownia"><span>Pracownia AI</span></a></li>
     <li><a href="#zespol"><span>Zespół</span></a></li>
     <li><a href="#wspolpraca"><span>Współpraca</span></a></li>
+    <li><a href="#biblioteka"><span>Biblioteka</span></a></li>
+    <li><a href="#rozprawy"><span>Sala rozpraw</span></a></li>
     <li><a href="#kontakt"><span>Kontakt</span></a></li>
   </ol>
 </nav>
@@ -226,7 +228,41 @@
   </div>
 </section>
 
-<!-- 8. KONTAKT -->
+<!-- 8. PIĘTRO: BIBLIOTEKA -->
+<section class="scene" id="biblioteka" data-key="biblioteka" aria-labelledby="t-bib">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">1. piętro · Czytelnia <span class="tag-sample">przykład</span></p>
+      <h2 id="t-bib">Biblioteka prawa nowych technologii</h2>
+      <p>Księgozbiór Centrum: komentarze do AI Act, RODO i DORA, monografie z informatyki prawniczej i publikacje zespołu. Czytelnia jest otwarta dla studentów i doktorantów WPiA, a partnerzy Centrum mogą z niej korzystać po wcześniejszym umówieniu.</p>
+      <ul class="facts">
+        <li><b>Księgozbiór</b>Prawo nowych technologii, ochrona danych, regulacje rynku finansowego.</li>
+        <li><b>Publikacje zespołu</b>Ponad 150 publikacji kierownika Centrum i opracowania ekspertów CPNT.</li>
+        <li><b>Miejsca do pracy</b>Stanowiska z dostępem do baz prawniczych w cichej strefie.</li>
+      </ul>
+      <div class="row-btns"><button class="btn btn-navy" data-open="tpl-publikacje">Publikacje</button><button class="btn btn-line-dark" data-open="tpl-czytelnia">Zarezerwuj miejsce</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. PIĘTRO: SALA ROZPRAW -->
+<section class="scene" id="rozprawy" data-key="rozprawy" aria-labelledby="t-roz">
+  <div class="stick">
+    <div class="panel">
+      <p class="eyebrow">1. piętro · Sala rozpraw symulowanych <span class="tag-sample">przykład</span></p>
+      <h2 id="t-roz">Moot court: prawo nowych technologii na sali sądowej</h2>
+      <p>Studenci przygotowują i prowadzą symulowane rozprawy na kanwie realnych sporów: odpowiedzialność za system AI, naruszenie RODO, incydent w banku w świetle DORA. Skład orzekający tworzą eksperci Centrum i praktycy.</p>
+      <ul class="facts">
+        <li><b>Kazusy z praktyki</b>Spory, z którymi mierzą się dziś firmy technologiczne i instytucje.</li>
+        <li><b>Mentoring</b>Przygotowanie pism i wystąpień pod okiem ekspertów CPNT.</li>
+        <li><b>Konkurs i certyfikat</b>Najlepsze drużyny bronią swoich racji w finale semestru.</li>
+      </ul>
+      <div class="row-btns"><button class="btn btn-navy" data-open="tpl-moot">Zgłoś drużynę</button><button class="btn btn-line-dark" data-open="tpl-studenci">Dla studentów</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. KONTAKT -->
 <section class="scene scene-last" id="kontakt" data-key="kontakt" aria-labelledby="t-kon">
   <div class="stick">
     <div class="panel panel-wide">
@@ -367,6 +403,28 @@
   <div class="quiz" id="quiz"></div>
   <p class="fine">Wynik ma charakter orientacyjny i edukacyjny, nie stanowi porady prawnej. Ostateczna kwalifikacja wymaga analizy konkretnego systemu.</p>
 </template>
+<template id="tpl-czytelnia">
+  <p class="role">Czytelnia <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Zarezerwuj miejsce w czytelni</h2>
+  <p>Czytelnia Centrum działa od poniedziałku do piątku w godzinach 9:00–18:00. Studenci i doktoranci WPiA korzystają z niej bez rezerwacji; partnerów i gości prosimy o wcześniejszy kontakt.</p>
+  <div class="courses">
+    <div><span class="ev-type">Stanowiska</span><p class="ev-t">24 miejsca do pracy</p><p class="ev-d">Cicha strefa, lampy przy każdym miejscu, dostęp do baz prawniczych.</p></div>
+    <div><span class="ev-type">Księgozbiór</span><p class="ev-t">Na miejscu</p><p class="ev-d">Komentarze, monografie i czasopisma z prawa nowych technologii.</p></div>
+    <div><span class="ev-type">Konsultacje</span><p class="ev-t">Z zespołem Centrum</p><p class="ev-d">Pomoc w doborze literatury do pracy dyplomowej.</p></div>
+  </div>
+  <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Rezerwacja%20miejsca%20w%20czytelni">Napisz w sprawie rezerwacji</a>
+</template>
+<template id="tpl-moot">
+  <p class="role">Sala rozpraw symulowanych <span class="tag-sample">przykład</span></p>
+  <h2 id="modal-title">Zgłoś drużynę do moot court</h2>
+  <p>Drużyna to 3–4 osoby: studenci prawa, a mile widziani także studenci informatyki. Każda edycja to jeden kazus z prawa nowych technologii, pisma procesowe i rozprawa przed składem ekspertów.</p>
+  <div class="courses">
+    <div><span class="ev-type">Etap 1</span><p class="ev-t">Kazus i pisma</p><p class="ev-d">Analiza sprawy i przygotowanie stanowiska stron.</p></div>
+    <div><span class="ev-type">Etap 2</span><p class="ev-t">Rozprawy</p><p class="ev-d">Wystąpienia przed składem orzekającym w sali Centrum.</p></div>
+    <div><span class="ev-type">Finał</span><p class="ev-t">Certyfikat</p><p class="ev-d">Najlepsze drużyny i mówcy otrzymują certyfikaty Centrum.</p></div>
+  </div>
+  <a class="btn btn-navy" href="mailto:cpnt@wpia.uw.edu.pl?subject=Zg%C5%82oszenie%20dru%C5%BCyny%20%E2%80%94%20moot%20court">Wyślij zgłoszenie</a>
+</template>
 <template id="tpl-studenci">
   <p class="role">Dla studentów <span class="tag-sample">przykład</span></p>
   <h2 id="modal-title">Dołącz do Centrum</h2>
@@ -416,7 +474,7 @@
   </dl>
 </template>
 
-<script>window.CPNT_V = 32;</script>
-<script type="module" src="js/main.js?v=32"></script>
+<script>window.CPNT_V = 34;</script>
+<script type="module" src="js/main.js?v=34"></script>
 </body>
 </html>

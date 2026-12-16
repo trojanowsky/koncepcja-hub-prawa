@@ -8,6 +8,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { makePerson, bakePerson, randomLook, plantGeo, furnitureGeo, tint as tintGeo, PERSON_MAT, PLANT_MAT } from './people.js?v=13';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -27,7 +29,11 @@ export const KEYS = [
   { id: 'pracownia',  pos: [10, 3.7, -22.6], tgt: [18, 2.5, -31] },
   { id: 'zespol',     pos: [14.4, 4.3, -14.1], tgt: [25.2, 0.8, -5.6], m: { pos: [15.5, 6.5, -14.5], tgt: [23.9, 0.8, -7.9] } },
   { id: 'wspolpraca', pos: [0.6, 2.5, -8.5], tgt: [8.6, 1.5, -4.4] },
-  { via: true,        pos: [0, 9, -9.5],     tgt: [0, 18, -11] },
+  { via: true,        pos: [-3, 6.5, -9.5],  tgt: [-16, 9.2, -9] },
+  { id: 'biblioteka', pos: [-12.0, 10.5, -2.2], tgt: [-24.5, 8.3, -11.2], m: { pos: [-11.4, 11.3, -4.2], tgt: [-25.5, 8.2, -11.0] } },
+  { via: true,        pos: [0, 10.4, -9.6],  tgt: [14, 9.4, -10] },
+  { id: 'rozprawy',   pos: [13.4, 11.0, -1.2], tgt: [23.2, 8.4, -14.2], m: { pos: [21.2, 11.8, -0.9], tgt: [21.2, 8.4, -14.5] } },
+  { via: true,        pos: [0, 11, -9.5],    tgt: [0, 18, -11] },
   { via: true,        pos: [0, 24, -4],      tgt: [0, 25, -32] },
   { id: 'kontakt',    pos: [-28, 30, 48],    tgt: [0, 5, -8] },
 ];
@@ -47,9 +53,23 @@ export const HOTSPOTS = [
   { id: 'gajos',     key: 9,   pos: [22.2, 1.75, -7.0], label: 'Karol Gajos',              inside: true },
   { id: 'wandel',    key: 9,   pos: [24.2, 1.75, -10],  label: 'Dariusz Wandel',           inside: true },
   { id: 'recepcja',  key: 10,  pos: [9.25, 2.0, -4.5],   label: 'Napisz do nas',            inside: true },
+  { id: 'ksiegozbior', key: 12, pos: [-31.3, 10.6, -11.5], label: 'Publikacje i ekspertyzy', inside: true },
+  { id: 'czytelnia', key: 12,  pos: [-19.6, 8.9, -9.2],  label: 'Zarezerwuj miejsce',        inside: true },
+  { id: 'moot',      key: 14,  pos: [21.2, 9.9, -14.6],  label: 'Symulacje rozpraw',         inside: true },
 ];
 
 /* ---------- Pomocnicze ---------- */
+// UV z położenia w świecie (mapowanie pudełkowe): tekstura ma tę samą skalę na każdej ścianie, `tile` = metry na powtórzenie
+function worldUV(g, tile) {
+  const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)), x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const [u, v] = ay >= ax && ay >= az ? [x, z] : ax >= az ? [z, y] : [x, y];
+    uv[i * 2] = u / tile; uv[i * 2 + 1] = v / tile;
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
 class Parts {
   constructor() { this.map = new Map(); }
   add(mat, g) { if (!this.map.has(mat)) this.map.set(mat, []); this.map.get(mat).push(g); return g; }
@@ -59,7 +79,8 @@ class Parts {
   plane(mat, w, h, x, y, z, rx = 0, ry = 0) { const g = new THREE.PlaneGeometry(w, h); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, y, z); return this.add(mat, g); }
   build(group, { cast = true, receive = true } = {}) {
     for (const [mat, geos] of this.map) {
-      const m = new THREE.Mesh(mergeGeometries(geos), mat);
+      const g = mergeGeometries(geos); if (mat.userData.worldUV) worldUV(g, mat.userData.worldUV);
+      const m = new THREE.Mesh(g, mat);
       m.castShadow = cast && !mat.transparent; m.receiveShadow = receive; group.add(m);
     }
     this.map.clear();
@@ -161,7 +182,11 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(mobile ? 52 : 38, 1, 0.1, 600);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const envIn = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; let envOut = null;
+  scene.environment = envIn;
+  new RGBELoader().loadAsync(new URL('../assets/hdri/zwinger_night_1k.hdr', import.meta.url).href).then(h => {
+    envOut = pmrem.fromEquirectangular(h).texture; h.dispose(); try { if (isInside === false) { scene.environment = envOut; scene.environmentIntensity = 0.6; } } catch (e) { /* scena jeszcze się buduje */ }
+  }, e => console.warn('HDRI CC0:', e));
 
   try { await document.fonts.ready; } catch (_) {}
 
@@ -201,6 +226,21 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     people: [0x1f3f68, 0x56687f, 0xb39a6c, 0x2c2f3a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 })),
   };
   const CHAIR = chairGeo();
+  // tekstury CC0 na fasadzie, gzymsach i ścianach (UV w metrach, patrz worldUV)
+  const TL = new THREE.TextureLoader(), TB = new URL('../assets/textures/', import.meta.url);
+  const pbrTex = (mats, slug, { rx = 1, ry = 1, color = 0xffffff, rough = null, normal = 1, maps = ['diff', 'nor_gl', 'rough'] } = {}) => {
+    const ld = (suf, srgb) => TL.loadAsync(new URL(`${slug}/${slug}_${suf}.jpg`, TB).href).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; });
+    return Promise.all(maps.map(m => ld(m, m === 'diff'))).then(([map, nor, rgh]) => {
+      for (const m of [].concat(mats)) {
+        if (map) m.map = map; if (nor) { m.normalMap = nor; m.normalScale.set(normal, normal); } if (rgh) m.roughnessMap = rgh;
+        m.color.set(color); if (rough !== null) m.roughness = rough; m.needsUpdate = true;
+      }
+    }, e => console.warn('tekstura CC0:', slug, e));
+  };
+  M.facade.userData.worldUV = 2.4; M.trim.userData.worldUV = 1.8; M.wall.userData.worldUV = 2.6;
+  pbrTex(M.facade, 'white_stucco', { color: 0xe6d8bf, rough: 1, normal: 0.9 });
+  pbrTex(M.trim, 'white_stucco', { color: 0xf5eee1, rough: 1, normal: 0.6 });
+  if (!mobile) pbrTex(M.wall, 'white_stucco', { color: 0xf4efe6, rough: 1, normal: 0.25 });
 
   /* --------- Cienie kontaktowe i tekstury podłóg --------- */
   const blobTex = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0.45)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
@@ -450,7 +490,11 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   for (const z of [-24, -30, -36]) Q.box(M.strip, 18, 0.04, 0.22, 0, 7.36, z);
   // atrium do góry + świetlik
   Q.box(M.wall, 20.4, 7.8, 0.3, 0, 11.3, -18.15);
-  for (const s of [-1, 1]) Q.box(M.wall, 0.3, 7.8, 17.4, s * 10.15, 11.3, -9.5);
+  for (const s of [-1, 1]) {   // szklane ściany galerii piętra
+    Q.plane(M.glass, 17.4, 7.2, s * 10.15, 11.0, -9.5, 0, Math.PI / 2);
+    for (let z = -18.2; z <= -0.75; z += 2.175) Q.box(M.gold, 0.06, 7.2, 0.06, s * 10.15, 11.0, z);
+    Q.box(M.wall, 0.3, 0.6, 17.4, s * 10.15, 14.9, -9.5); Q.box(M.gold, 0.09, 0.05, 17.4, s * 10.15, 8.45, -9.5);
+  }
   Q.box(M.wall, 20.4, 7.8, 0.3, 0, 11.3, -0.85);
   Q.box(M.gold, 20.2, 0.05, 0.05, 0, 7.45, -17.95);
   for (const s of [-1, 1]) Q.box(M.gold, 0.05, 0.05, 17, s * 9.95, 7.45, -9.5);
@@ -685,7 +729,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   // ludzie, krzesła, rośliny i drobiazgi we wnętrzu
   const RI = rng(17);
   const addChair = (x, z, ry) => { const m = new THREE.Mesh(CHAIR, M.fabric); m.position.set(x, 0, z); m.rotation.y = ry; m.castShadow = true; inside.add(m); };
-  const sit = (x, z, ry, look, y = 0) => { const m = new THREE.Mesh(bakePerson(look || randomLook(RI), q => (y < 0 ? q.sitRelax() : q.sit())), PERSON_MAT); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = !mobile; inside.add(m); blob(inside, x, z, 0.5); return m; };
+  const sit = (x, z, ry, look, y = 0) => { const m = new THREE.Mesh(bakePerson(look || randomLook(RI), q => (y < 0 ? q.sitRelax() : q.sit())), PERSON_MAT); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = !mobile; inside.add(m); blob(inside, x, z, 0.5, Math.max(0, y) + 0.02); return m; };
   const stand = (x, z, ry, look) => { const q = makePerson(look || randomLook(RI), { shadows: !mobile }); q.root.position.set(x, 0, z); q.root.rotation.y = ry; inside.add(q.root); blob(q.root, 0, 0, 0.42); return q; };
   const addPlantIn = (kind, x, z, sc = 1, y = 0) => { const m = new THREE.Mesh(plantGeo(kind, RI), PLANT_MAT); m.position.set(x, y, z); m.scale.setScalar(sc); m.rotation.y = RI() * 6; m.castShadow = !mobile && kind !== 'hanging'; inside.add(m); if (kind !== 'hanging') blob(inside, x, z, ({ tree: 0.85, leafy: 0.55, grass: 0.75 }[kind] || 0.6) * sc * 1.25, y + 0.02); return m; };
   const LAPTOP = furnitureGeo('laptop'), CUP = furnitureGeo('cup');
@@ -1020,20 +1064,170 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   for (let i = 0; i < 2; i++) crowdIn.push({ who: stand(0, 0, 0), kind: 'ell', cx: 18, cz: -31, rx: 3.2, rz: 3.2, a: (i + 1) * 2.094, sp: 0.22, ph: 13 + i });
   crowdIn.forEach((w, i) => animate(w.who, i + 5)); talkers.forEach((q, i) => animate(q, i + 1));
 
+  /* ======================= PIĘTRO: biblioteka (lewe skrzydło) i sala rozpraw (prawe) ======================= */
+  const FL = 7.45, C2 = 14.6, MIDY = (7.4 + C2) / 2, HW = C2 - 7.4 + 0.2;
+  const U = new Parts(), RU = rng(91), bookGeos = [], upDeco = [];
+  const BOOKC = [0x0b305a, 0x7a1f2b, 0x2f4a3a, 0xd9cfbf, 0x5a4330, 0x1d2a3a, 0xa66900, 0x3d3d45, 0xe8e0cf, 0x6b4a2a];
+  const panelWood = new THREE.MeshStandardMaterial({ color: 0x3f2a1d, roughness: 0.5 }); panelWood.userData.worldUV = 1.4;
+  for (const s of [-1, 1]) {
+    const cx = s * 21.2;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(21.7, 18.6), gabFloor.material); f.rotation.x = -Math.PI / 2; f.position.set(cx, FL, -9.2); f.receiveShadow = true; inside.add(f);
+    U.plane(M.ceil, 21.7, 18.6, cx, C2, -9.2, Math.PI / 2);
+    U.box(M.wall, 0.4, HW, 18.6, s * 32.2, MIDY, -9.2);
+    U.box(M.wall, 21.9, HW, 0.4, cx, MIDY, 0.2);
+    U.box(M.wall, 21.9, HW, 0.3, cx, MIDY, -18.45);
+    for (let i = 0; i < 6; i++) { const x = s * (12.9 + i * 3.3); U.plane(M.nightWin, 1.7, 3.6, x, 10.9, -0.01, 0, Math.PI); U.box(M.trim, 2.0, 0.12, 0.22, x, 12.76, -0.09); U.box(M.trim, 2.1, 0.1, 0.32, x, 9.06, -0.13); U.box(M.trim, 0.1, 3.6, 0.16, x - 0.9, 10.9, -0.06); U.box(M.trim, 0.1, 3.6, 0.16, x + 0.9, 10.9, -0.06); }
+    for (const dx of [-5.2, 5.2]) U.box(M.strip, 0.2, 0.04, 15, cx + dx, C2 - 0.03, -9.2);
+    U.box(M.woodDark, 21.6, 0.14, 0.05, cx, FL + 0.07, -0.02); U.box(M.woodDark, 0.05, 0.14, 18.4, s * 31.98, FL + 0.07, -9.2);
+  }
+
+  // regał z książkami: wzdłuż osi z (alongZ) albo x; face = strona otwarta (+1/-1)
+  const bookcase = (x, z, len, alongZ, face, h = 5.0, rows = 6, d = 0.46) => {
+    // B(długość wzdłuż, wysokość, głębokość, położenie wzdłuż, y, położenie w poprzek)
+    const B = (len2, hh, dep, al, y, ac, mat) => (alongZ ? U.box(mat, dep, hh, len2, ac, y, al) : U.box(mat, len2, hh, dep, al, y, ac));
+    const a = alongZ ? z : x, b = alongZ ? x : z;
+    B(len, h, 0.04, a, FL + h / 2, b - face * (d / 2 - 0.02), walnut);
+    for (const e of [-1, 1]) B(0.06, h, d, a + e * (len / 2 - 0.03), FL + h / 2, b, walnut);
+    B(len + 0.1, 0.12, d + 0.06, a, FL + h + 0.06, b, walnut);
+    const n = Math.max(2, Math.round(len / 1.1));
+    for (let k = 1; k < n; k++) B(0.04, h - 0.1, d - 0.04, a - len / 2 + (k * len) / n, FL + h / 2, b, walnut);
+    for (let r = 0; r < rows; r++) {
+      const y = FL + 0.12 + (r * (h - 0.25)) / rows;
+      B(len - 0.1, 0.035, d - 0.04, a, y, b, M.woodDark);
+      for (let t = -len / 2 + 0.08; t < len / 2 - 0.1;) {
+        const w = 0.035 + RU() * 0.05, bh = Math.min((h - 0.25) / rows - 0.08, 0.24 + RU() * 0.16), lean = RU() < 0.04 ? 0.25 : 0;
+        const g = new THREE.BoxGeometry(alongZ ? 0.24 + RU() * 0.05 : w, bh, alongZ ? w : 0.24 + RU() * 0.05);
+        if (lean) g.rotateX(alongZ ? lean : 0), g.rotateZ(alongZ ? 0 : lean);
+        const pa = a + t + w / 2, pb = b - face * 0.06;
+        g.translate(alongZ ? pb : pa, y + 0.02 + bh / 2, alongZ ? pa : pb);
+        bookGeos.push(tintGeo(g, BOOKC[Math.floor(RU() * BOOKC.length)]));
+        t += w + 0.003 + (RU() < 0.05 ? 0.12 + RU() * 0.2 : 0);
+      }
+    }
+  };
+
+  /* ---- biblioteka: x -31.9..-10.4, z -0.2..-18.2 ---- */
+  bookcase(-31.7, -9.3, 17.6, true, 1);
+  bookcase(-21.2, -17.95, 20.6, false, 1);
+  bookcase(-28.65, -7.0, 4.4, true, -1, 2.3, 3); bookcase(-28.17, -7.0, 4.4, true, 1, 2.3, 3);
+  // drabina na szynie
+  U.box(M.gold, 0.04, 0.04, 17.4, -31.25, FL + 4.6, -9.3);
+  for (const dz of [-0.24, 0.24]) U.box(M.woodDark, 0.05, 4.7, 0.05, -30.95, FL + 2.35, -12.6 + dz);
+  for (let y = 0.3; y < 4.6; y += 0.33) U.box(M.gold, 0.035, 0.03, 0.5, -30.95, FL + y, -12.6);
+  // stoły czytelni z lampkami bankierskimi
+  const greenShade = new THREE.MeshStandardMaterial({ color: 0x1f5a3a, roughness: 0.35, emissive: 0x2a6a40, emissiveIntensity: 0.35, side: THREE.DoubleSide });
+  const bulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.9, 1.4), toneMapped: false });
+  const libTables = [-4.6, -9.2, -13.8];
+  libTables.forEach(tz => {
+    U.box(walnut, 5.6, 0.07, 1.4, -19.6, FL + 0.76, tz);
+    for (const ex of [-2.5, 2.5]) U.box(walnut, 0.12, 0.72, 1.1, -19.6 + ex, FL + 0.37, tz);
+    U.box(walnut, 5.0, 0.08, 0.08, -19.6, FL + 0.2, tz);
+    U.box(greenLeather, 5.3, 0.006, 1.0, -19.6, FL + 0.797, tz);
+    for (let k = 0; k < 4; k++) {
+      const lx = -21.7 + k * 1.4;
+      U.cyl(M.gold, 0.07, 0.09, 0.03, lx, FL + 0.81, tz, 14); U.cyl(M.gold, 0.012, 0.012, 0.3, lx, FL + 0.96, tz, 6);
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.32, 16, 1, true, 0, Math.PI), greenShade); sh.rotation.set(Math.PI / 2, 0, Math.PI / 2); sh.position.set(lx, FL + 1.12, tz); inside.add(sh);
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), bulbMat); bl.position.set(lx, FL + 1.08, tz); inside.add(bl);
+    }
+    for (const side of [-1, 1]) for (let k = 0; k < 4; k++) {
+      const x = -21.7 + k * 1.4, z = tz + side * 0.98;
+      const ch = new THREE.Mesh(CHAIR, walnut); ch.position.set(x, FL, z); ch.rotation.y = side < 0 ? 0 : Math.PI; ch.castShadow = !mobile; inside.add(ch);
+      if (RU() < 0.55) {
+        seated.push(sit(x, z, side < 0 ? 0 : Math.PI, randomLook(RI, { bag: null }), FL));
+        const bz = tz + side * 0.42;
+        if (RU() < 0.6) { const bk = tintGeo(new THREE.BoxGeometry(0.34, 0.03, 0.24), 0xf3ecdd); bk.translate(x, FL + 0.815, bz); bookGeos.push(bk); const cv = tintGeo(new THREE.BoxGeometry(0.36, 0.02, 0.26), BOOKC[k % BOOKC.length]); cv.translate(x, FL + 0.8, bz); bookGeos.push(cv); }
+        else thing(LAPTOP, x, FL + 0.8, bz, side < 0 ? Math.PI : 0);
+      }
+    }
+    // stosy książek na stole
+    for (let k = 0; k < 3; k++) { const h0 = FL + 0.8 + k * 0.05; const g = tintGeo(new THREE.BoxGeometry(0.22, 0.045, 0.3), BOOKC[(k * 3) % BOOKC.length]); g.rotateY(RU() * 0.4); g.translate(-17.3, h0 + 0.02, tz + 0.15); bookGeos.push(g); }
+  });
+  U.plane(M.rug, 7.2, 13.6, -19.6, FL + 0.01, -9.2, -Math.PI / 2);
+  // lada bibliotekarki
+  U.box(walnut, 2.6, 1.05, 0.7, -13.6, FL + 0.525, -15.2); U.box(M.stone, 2.7, 0.05, 0.8, -13.6, FL + 1.08, -15.2);
+  thing(LAPTOP, -13.3, FL + 1.1, -15.2, Math.PI); thing(CUP, -14.4, FL + 1.1, -15.3);
+  const librarian = stand(-13.6, -15.95, 0, randomLook(RI, { bag: null, shirt: 0x7a1f2b })); librarian.root.position.y = FL;
+  const libLight = new THREE.PointLight(0xffd9a0, 26, 13, 2); libLight.position.set(-19.6, FL + 3.4, -9.2); inside.add(libLight);
+
+  /* ---- sala rozpraw symulowanych: x 10.4..31.9 ---- */
+  const RX = 21.2;
+  U.box(panelWood, 0.08, 2.4, 18.2, 31.94, FL + 1.2, -9.2);
+  U.box(panelWood, 13.6, HW - 0.4, 0.08, RX, MIDY - 0.2, -18.25);
+  for (let x = RX - 6.4; x <= RX + 6.4; x += 1.6) U.box(M.gold, 0.03, HW - 0.4, 0.03, x, MIDY - 0.2, -18.2);
+  U.box(walnut, 13.2, 0.45, 4.1, RX, FL + 0.225, -16.15);
+  U.box(walnut, 9.4, 0.8, 0.9, RX, FL + 0.45 + 0.4, -14.6); U.box(M.gold, 9.45, 0.03, 0.95, RX, FL + 1.265, -14.6);
+  for (const dx of [-2.3, 0, 2.3]) { U.box(leather, 0.78, 1.7, 0.14, RX + dx, FL + 0.45 + 0.95, -16.05); U.box(leather, 0.7, 0.12, 0.6, RX + dx, FL + 0.45 + 0.46, -15.7); }
+  const judge = { bag: null, suit: 0x15161b, pants: 0x15161b, shirt: 0x5a2a6e, sleeves: true };
+  for (const dx of [-2.3, 0, 2.3]) seated.push(sit(RX + dx, -15.65, 0, randomLook(RI, { ...judge, long: RU() < 0.5 }), FL + 0.45));
+  const emblemTex = canvasTex(900, 900, (g, w) => {
+    g.fillStyle = '#0b305a'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 8, 0, 7); g.fill();
+    g.strokeStyle = '#d6a84e'; g.lineWidth = 14; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 22, 0, 7); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 50, 0, 7); g.stroke();
+    drawScales(g, w / 2, w / 2 - 50, 300, '#d6a84e');
+    g.textAlign = 'center'; g.fillStyle = '#d6a84e'; g.font = '600 46px Inter, sans-serif'; g.letterSpacing = '8px'; g.fillText('SALA ROZPRAW', w / 2 + 4, w / 2 + 230); g.letterSpacing = '0px';
+  });
+  const emblem = new THREE.Mesh(new THREE.CircleGeometry(1.35, 64), new THREE.MeshStandardMaterial({ map: emblemTex, roughness: 0.5, metalness: 0.2 })); emblem.position.set(RX, FL + 4.3, -18.18); inside.add(emblem);
+  const frontTex = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#0b305a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d6a84e'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); drawScales(g, w / 2, h / 2 + 6, 120, '#d6a84e'); });
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.5 })); plaque.position.set(RX, FL + 0.86, -14.14); inside.add(plaque);
+  [[RX - 5.4, plTex], [RX + 5.4, euTex]].forEach(([x, tex], i) => {
+    U.cyl(M.gold, 0.02, 0.024, 3.0, x, FL + 0.45 + 1.5, -17.4, 8); U.sph(M.gold, 0.055, x, FL + 0.45 + 3.04, -17.4); U.cyl(M.gold, 0.18, 0.22, 0.06, x, FL + 0.48, -17.4, 16);
+    const fg = new THREE.PlaneGeometry(1.0, 0.66, 10, 1); const pp = fg.attributes.position; for (let k = 0; k < pp.count; k++) pp.setZ(k, Math.sin(pp.getX(k) * 8 + i) * 0.04); fg.computeVertexNormals();
+    const fl = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 })); fl.position.set(x + (i ? -0.51 : 0.51), FL + 0.45 + 2.62, -17.38); inside.add(fl);
+  });
+  // stoły stron, mównica, protokolant, miejsce dla świadka
+  for (const tx of [RX - 5.0, RX + 5.0]) {
+    U.box(walnut, 3.4, 0.07, 0.9, tx, FL + 0.76, -10.6); U.box(walnut, 3.3, 0.7, 0.05, tx, FL + 0.4, -11.02);
+    for (const ex of [-1.6, 1.6]) U.box(walnut, 0.08, 0.72, 0.85, tx + ex, FL + 0.37, -10.6);
+    for (const dx of [-0.9, 0.9]) {
+      const ch = new THREE.Mesh(CHAIR, leather); ch.position.set(tx + dx, FL, -9.65); ch.rotation.y = Math.PI; ch.castShadow = !mobile; inside.add(ch);
+      seated.push(sit(tx + dx, -9.65, Math.PI, randomLook(RI, { bag: null, suit: 0x15161b, shirt: tx < RX ? 0x2f6a4a : 0x8a1f2b, sleeves: true }), FL));
+      thing(LAPTOP, tx + dx, FL + 0.8, -10.55, 0);
+      const pp = tintGeo(new THREE.BoxGeometry(0.22, 0.01, 0.3), 0xfaf7f0); pp.translate(tx + dx + 0.4, FL + 0.805, -10.5); bookGeos.push(pp);
+    }
+  }
+  U.box(walnut, 0.75, 1.12, 0.5, RX, FL + 0.56, -12.2); U.box(walnut, 0.85, 0.06, 0.6, RX, FL + 1.15, -12.25);
+  const counsel = stand(RX, -11.55, Math.PI, randomLook(RI, { bag: null, suit: 0x15161b, shirt: 0x2f6a4a, sleeves: true })); counsel.root.position.y = FL;
+  U.box(walnut, 1.6, 0.8, 0.7, 13.3, FL + 0.4, -13.4); thing(LAPTOP, 13.3, FL + 0.82, -13.4, -Math.PI / 2);
+  seated.push(sit(12.5, -13.4, Math.PI / 2, randomLook(RI, { bag: null }), FL));
+  U.box(walnut, 1.3, 1.0, 0.08, 29.3, FL + 0.5, -12.1); U.box(walnut, 0.08, 1.0, 1.3, 28.65, FL + 0.5, -12.75); U.box(walnut, 1.4, 0.25, 1.4, 29.3, FL + 0.125, -12.75);
+  // barierka i ławy publiczności
+  for (const [a, b] of [[10.6, 20.2], [22.2, 31.8]]) { U.box(walnut, b - a, 0.06, 0.1, (a + b) / 2, FL + 0.95, -7.6); for (let x = a + 0.1; x < b; x += 0.32) U.box(walnut, 0.04, 0.9, 0.04, x, FL + 0.45, -7.6); }
+  for (const z of [-5.7, -3.8, -1.9]) for (const [a, b] of [[11.4, 19.6], [22.8, 31.0]]) {
+    const L = b - a, mx = (a + b) / 2;
+    U.box(walnut, L, 0.07, 0.48, mx, FL + 0.45, z); U.box(walnut, L, 0.55, 0.06, mx, FL + 0.8, z + 0.24);
+    for (let x = a + 0.2; x < b; x += 2.0) U.box(walnut, 0.06, 0.45, 0.42, x, FL + 0.22, z);
+    for (let x = a + 0.5; x < b - 0.2; x += 0.85) if (RU() < 0.5) seated.push(sit(x, z, Math.PI, randomLook(RI, { bag: null }), FL));
+  }
+  const courtLight = new THREE.PointLight(0xffe2b8, 28, 15, 2); courtLight.position.set(RX, FL + 3.6, -10); inside.add(courtLight);
+
+  U.build(inside);
+  inside.add(new THREE.Mesh(mergeGeometries(bookGeos), PERSON_MAT));
+  // lampy CC0 z Poly Haven na piętrze
+  {
+    const warn = e => console.warn('model CC0:', e), rod = (x, z, y0) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, C2 - y0, 6), M.gold); r.position.set(x, (C2 + y0) / 2, z); inside.add(r); };
+    for (const tz of libTables) place(inside, 'Chandelier_02', { x: -19.6, z: tz, top: C2 - 2.6, s: 1.25, shadow: false }).then(() => rod(-19.6, tz, C2 - 2.6), warn);
+    for (const x of [RX - 5.5, RX, RX + 5.5]) for (const z of [-6.8, -12.2]) place(inside, 'modern_ceiling_lamp_01', { x, z, top: C2 - 2.8, s: 1.2, shadow: false }).then(() => rod(x, z, C2 - 2.8), warn);
+    place(inside, 'potted_plant_02', { x: -11.2, y: FL, z: -1.1, s: 1.5, shadow: !mobile }).catch(warn);
+    place(inside, 'potted_plant_02', { x: 11.3, y: FL, z: -17.3, ry: 2, s: 1.5, shadow: !mobile }).catch(warn);
+  }
+
   // światła wnętrza
   inside.add(new THREE.HemisphereLight(0xfffaf0, 0xcfc4b0, 1.05));
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.6); sun.position.set(16, 40, 8); sun.target.position.set(0, 0, -20);
-  sun.castShadow = !mobile; sun.shadow.mapSize.set(2048, 2048);
+  sun.castShadow = !mobile; sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 30, bottom: -30, near: 5, far: 120 }); sun.shadow.bias = -0.0004;
   inside.add(sun, sun.target);
   const labLight = new THREE.PointLight(0x8fb8ff, 45, 16, 2); labLight.position.set(18, 4.2, -31); inside.add(labLight);
   const stageLight = new THREE.PointLight(0xffe2b0, 40, 16, 2); stageLight.position.set(-18, 5.5, -35); inside.add(stageLight);
 
   /* --------- Post-processing --------- */
-  let composer = null, bloom = null;
+  let composer = null, bloom = null, ao = null, qT = 0, qN = 0;
   if (!mobile) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
+    ao = new GTAOPass(scene, camera, 1024, 1024);
+    ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.2, thickness: 1.2, scale: 1 });
+    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+    ao.blendIntensity = 0.85; composer.addPass(ao); if (/[?&]ao=0/.test(location.search)) ao.enabled = false;
     bloom = new UnrealBloomPass(new THREE.Vector2(1024, 1024), 0.6, 0.55, 0.85);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
@@ -1055,7 +1249,8 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     inside.visible = v; outside.visible = !v;
     scene.background = v ? IN_BG : null;
     scene.fog.color.copy(v ? IN_BG : OUT_BG); scene.fog.near = v ? 30 : 70; scene.fog.far = v ? 110 : 330;
-    scene.environmentIntensity = v ? 0.55 : 0.25;
+    scene.environment = v ? envIn : (envOut || envIn);
+    scene.environmentIntensity = v ? 0.55 : (envOut ? 0.6 : 0.25);
     renderer.toneMappingExposure = v ? 0.88 : 1.05;
     if (bloom) { bloom.strength = v ? 0.2 : 0.42; bloom.threshold = v ? 1.25 : 0.92; }
     onState && onState({ inside: v });
@@ -1135,6 +1330,10 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
       onHotspots(list);
     }
     composer ? composer.render() : renderer.render(scene, camera);
+    // automatyczna jakość: gdy przez 3 s średnio < 40 kl./s, wyłączamy AO, a potem obniżamy rozdzielczość
+    if (ao && !still && t > 6) { qT += dt; qN++; if (qT > 3) { const fps = qN / qT; qT = 0; qN = 0;
+      if (fps < 40 && ao.enabled) ao.enabled = false;
+      else if (fps < 34 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); renderer.setSize(W, Hh, false); composer.setSize(W, Hh); } } }
   }
 
   resize();

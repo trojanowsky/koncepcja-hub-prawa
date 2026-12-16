@@ -205,6 +205,7 @@ const HS_ACTIONS = {
   wilinska: () => openModal('tpl-wilinska'), manka: () => openModal('tpl-manka'),
   gajos: () => openModal('tpl-gajos'), wandel: () => openModal('tpl-wandel'),
   recepcja: () => $('#kontakt').scrollIntoView({ behavior: 'smooth' }),
+  ksiegozbior: () => openModal('tpl-publikacje'), czytelnia: () => openModal('tpl-czytelnia'), moot: () => openModal('tpl-moot'),
 };
 
 function renderHotspots(list) {

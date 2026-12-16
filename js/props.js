@@ -6,9 +6,43 @@ const loader = new GLTFLoader();
 const cache = new Map();
 const BASE = new URL('../assets/models/props/', import.meta.url);
 
+const texLoader = new THREE.TextureLoader();
+const NO_ALPHA_FILE = new Set(['potted_plant_02_leaves']);   // te liście mają przezroczystość w samej geometrii
+// Rośliny Poly Haven mają kolor w JPG (bez kanału alfa): maskę dokładamy z textures/<materiał>_alpha_1k.png
+function fixAlpha(scene, slug) {
+  const done = new Set(), jobs = [];
+  scene.traverse(m => {
+    if (!m.isMesh || done.has(m.material) || !(m.material.alphaTest > 0) || (m.material.map && m.material.map.userData.mimeType !== 'image/jpeg') || NO_ALPHA_FILE.has(m.material.name)) return;
+    const mat = m.material; done.add(mat);
+    jobs.push(texLoader.loadAsync(new URL(`${slug}/textures/${mat.name}_alpha_1k.png`, BASE).href).then(t => {
+      t.flipY = false; mat.alphaMap = t; mat.alphaTest = 0.5; mat.transparent = false; mat.side = THREE.DoubleSide; mat.needsUpdate = true;
+    }, () => {}));
+  });
+  return Promise.all(jobs);
+}
 function get(slug) {
-  if (!cache.has(slug)) cache.set(slug, loader.loadAsync(new URL(`${slug}/${slug}_1k.gltf`, BASE).href).then(g => g.scene));
+  if (!cache.has(slug)) cache.set(slug, loader.loadAsync(new URL(`${slug}/${slug}_1k.gltf`, BASE).href).then(g => fixAlpha(g.scene, slug).then(() => g.scene)));
   return cache.get(slug);
+}
+
+// Wiele kopii jednego modelu jako InstancedMesh (np. kępy trawy, krzewy): jedna siatka na materiał.
+// pick: wyrażenie dla nazw węzłów, które biorą udział; list: [{x, y, z, ry, s}]
+export async function instances(parent, slug, list, { pick = null, shadow = false } = {}) {
+  const src = await get(slug); src.updateMatrixWorld(true);
+  const byMat = new Map();
+  src.traverse(m => {
+    if (!m.isMesh || (pick && !pick.test(m.name) && !pick.test(m.parent?.name || ''))) return;
+    const g = m.geometry.clone().applyMatrix4(m.matrixWorld);
+    if (!byMat.has(m.material)) byMat.set(m.material, []); byMat.get(m.material).push(g);
+  });
+  const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+  const dummy = new THREE.Object3D(), out = [];
+  for (const [mat, geos] of byMat) {
+    const im = new THREE.InstancedMesh(mergeGeometries(geos), mat, list.length);
+    list.forEach((p, i) => { dummy.position.set(p.x, p.y || 0, p.z); dummy.rotation.set(0, p.ry || 0, 0); dummy.scale.setScalar(p.s || 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
+    im.castShadow = shadow; im.receiveShadow = true; im.frustumCulled = false; parent.add(im); out.push(im);
+  }
+  return out;
 }
 
 // Ustawia model. Domyślnie podstawa na wysokości y (albo górna krawędź na `top` dla lamp wiszących).

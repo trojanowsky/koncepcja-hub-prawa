@@ -1,6 +1,6 @@
 // Makieta 3D: klasycystyczna fasada (prawo) i nowoczesne wnętrze (technologia).
 import * as THREE from 'three';
-import { place, glowBulbs, setLite } from './props.js?v=3';
+import { place, glowBulbs, setLite, instances } from './props.js?v=6';
 import { loadCrowd, animate } from './crowd.js?v=1';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -37,6 +37,7 @@ export const KEYS = [
   { via: true,        pos: [0, 24, -4],      tgt: [0, 25, -32] },
   { id: 'kontakt',    pos: [-28, 30, 48],    tgt: [0, 5, -8] },
 ];
+const BG_ROT = (window.CPNT_BGROT ?? -2.95);
 export const KEY_INDEX = Object.fromEntries(KEYS.map((k, i) => [k.id, i]).filter(([id]) => id));
 
 /* ---------- Punkty do kliknięcia ---------- */
@@ -235,7 +236,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     return Promise.all(maps.map(m => ld(m, m === 'diff'))).then(([map, nor, rgh]) => {
       for (const m of [].concat(mats)) {
         if (map) m.map = map; if (nor) { m.normalMap = nor; m.normalScale.set(normal, normal); } if (rgh) m.roughnessMap = rgh;
-        m.color.set(color); if (rough !== null) m.roughness = rough; m.needsUpdate = true;
+        if (color !== null) m.color.set(color); if (rough !== null) m.roughness = rough; m.needsUpdate = true;
       }
     }, e => console.warn('tekstura CC0:', slug, e));
   };
@@ -324,7 +325,8 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   P.box(M.trim, RW + 1.7, 0.22, 3.3, 0, 15.5, 1.5);
   // dach i świetlik
   P.box(M.roof, FW - 1, 1.8, FD - 1, 0, 16.5, -FD / 2);
-  P.box(M.lit, 12, 0.7, 9, 0, 17.75, -9.5);
+  { const sky = new THREE.MeshStandardMaterial({ color: 0x1b2533, roughness: 0.08, metalness: 0.6, emissive: 0xffd9a0, emissiveIntensity: 0.22 });
+    P.box(sky, 12, 0.7, 9, 0, 17.75, -9.5); for (let x = -6; x <= 6; x += 1.5) P.box(M.mullion, 0.06, 0.74, 9.02, x, 17.75, -9.5); }
   // kolumny
   for (const x of [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]) {
     const z = 2.35;
@@ -366,7 +368,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   // ziemia, poświata w drzwiach, złota ramka placu
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), M.ground);
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; outside.add(ground);
+  ground.scale.setScalar(2.5); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; outside.add(ground);
   const doorGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4.4), M.glow); doorGlow.position.set(0, 2.8, 0.03); outside.add(doorGlow);
   const plazaFrame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(80, 0.01, 34)), new THREE.LineBasicMaterial({ color: 0xc9a24a, transparent: true, opacity: 0.55 }));
   plazaFrame.position.set(0, 0.03, 18); outside.add(plazaFrame);
@@ -466,7 +468,27 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   });
   const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 });
   const barkMat = new THREE.MeshStandardMaterial({ color: 0x3e3228, roughness: 0.95 });
+  const hedgeMat = leafMat.clone();
+  pbrTex(barkMat, 'Bark001', { ry: 3, color: 0x9a8e84, rough: 1 });
   const RT = rng(23);
+  // fotograficzne liście (ambientCG LeafSet, CC0): z atlasu pojedynczych liści składamy na płótnie gęste kępy z przezroczystością
+  const leafCluster = (slug, cols, rows, n, leafPx) => Promise.all([
+    TL.loadAsync(new URL(`${slug}/${slug}_diff.jpg`, TB).href), TL.loadAsync(new URL(`${slug}/${slug}_opacity.png`, TB).href),
+  ]).then(([d, o]) => {
+    const W2 = d.image.width, H2 = d.image.height, a = document.createElement('canvas'); a.width = W2; a.height = H2;
+    const ga = a.getContext('2d'); ga.drawImage(o.image, 0, 0, W2, H2); const op = ga.getImageData(0, 0, W2, H2);
+    ga.drawImage(d.image, 0, 0, W2, H2); const px = ga.getImageData(0, 0, W2, H2);
+    for (let i = 0; i < px.data.length; i += 4) px.data[i + 3] = op.data[i];
+    ga.putImageData(px, 0, 0);
+    const cw = W2 / cols, ch = H2 / rows, out = document.createElement('canvas'); out.width = out.height = 512; const g = out.getContext('2d');
+    for (let i = 0; i < n; i++) {
+      const ang = RT() * 6.28, r = 235 * Math.sqrt(RT()), x = 256 + Math.cos(ang) * r, y = 256 + Math.sin(ang) * r, sz = leafPx * (0.7 + RT() * 0.6);
+      const c = Math.floor(RT() * cols), rr = Math.floor(RT() * rows);
+      g.save(); g.translate(x, y); g.rotate(RT() * 6.28); g.globalAlpha = 1; g.filter = `brightness(${0.7 + RT() * 0.45})`;
+      g.drawImage(a, c * cw, rr * ch, cw, ch, -sz / 2, -sz * (ch / cw) / 2, sz, sz * (ch / cw)); g.restore();
+    }
+    const t = new THREE.CanvasTexture(out); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  });
   const crownGeo = (n, rx, ry, cy, card) => {
     const cards = [];
     for (let i = 0; i < n; i++) {
@@ -496,7 +518,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     base.position.set(x, (h - 0.25) / 2, z); outside.add(base);
     const cards = [];
     for (let i = 0; i < len * 9; i++) { const p = new THREE.PlaneGeometry(0.7, 0.7); p.rotateX(RT() * Math.PI); p.rotateY(RT() * Math.PI); p.translate((RT() - 0.5) * len, 0.15 + RT() * (h - 0.25), (RT() - 0.5) * d); cards.push(p); }
-    const m = new THREE.Mesh(mergeGeometries(cards), leafMat); m.position.set(x, 0, z); m.castShadow = !mobile; outside.add(m); blob(outside, x, z, len * 0.4);
+    const m = new THREE.Mesh(mergeGeometries(cards), hedgeMat); m.position.set(x, 0, z); m.castShadow = !mobile; outside.add(m); blob(outside, x, z, len * 0.4);
   };
   for (const sg of [-1, 1]) {
     for (const [x, z] of [[28, 10], [35, 15], [28.5, 22], [35, 28.5]]) realTree(sg * x, z, 0.95 + RT() * 0.3);
@@ -507,6 +529,16 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     for (const z of [14, 24]) hedgeReal(sg * 38.9, z, 6.5, 0.8, 0.7);
   }
   for (const [x, z] of [[-31, -8], [31, -8], [-36, -17], [36, -17]]) realTree(x, z, 1.2);
+  leafCluster('LeafSet004', 3, 2, mobile ? 160 : 260, 62).then(t => { leafMat.map = t; leafMat.color.set(0xd8e0cc); leafMat.needsUpdate = true; }, e => console.warn('liście CC0:', e));
+  leafCluster('LeafSet002', 3, 2, mobile ? 160 : 280, 70).then(t => { hedgeMat.map = t; hedgeMat.color.set(0xcfd8c2); hedgeMat.needsUpdate = true; }, e => console.warn('liście CC0:', e));
+  if (!mobile) {   // kępy trawy na trawnikach (Poly Haven grass_bermuda_01, instancje)
+    const tufts = [];
+    for (const sg of [-1, 1]) {
+      for (let i = 0; i < 700; i++) tufts.push({ x: sg * (24.3 + RT() * 14.4), y: 0.06, z: 6.3 + RT() * 25.4, ry: RT() * 6.28, s: 1.6 + RT() * 1.4 });
+      for (let i = 0; i < 900; i++) tufts.push({ x: sg * (40.3 + RT() * 25.4), y: 0.06, z: -5.2 + RT() * 22.4, ry: RT() * 6.28, s: 1.6 + RT() * 1.4 });
+    }
+    instances(outside, 'grass_bermuda_01', tufts, { pick: /medium_(a|c|e)$/ }).catch(e => console.warn('model CC0:', e));
+  }
 
   // latarnie, ławki, pomnik (modele CC0 z Poly Haven)
   {
@@ -529,6 +561,48 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
       }
     }
   }
+
+  /* --------- otoczenie: kamienice i gmachy wokół placu (żeby nie było pustki) --------- */
+  const CITY = { mats: new Map() };
+  const plasterTints = [0xe8dcc4, 0xd9c7a5, 0xcdb79a, 0xe3d3b8, 0xc9c2b4, 0xd8c3a8, 0xbfae95, 0xe6e0d2, 0xd4b896, 0xc8b9a2];
+  const tintMat = hex => { if (!CITY.mats.has(hex)) { const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).multiplyScalar(0.62), roughness: 0.95 }); m.userData.worldUV = 2.6; CITY.mats.set(hex, m); } return CITY.mats.get(hex); };
+  const shopMat = new THREE.MeshStandardMaterial({ color: 0x18120a, emissive: 0xffd9a8, emissiveIntensity: 1.25, roughness: 0.3 });
+  const warmWin = new THREE.MeshStandardMaterial({ color: 0x1a1206, emissive: 0xffc27a, emissiveIntensity: 1.35, roughness: 0.35 });
+  const coolWin = new THREE.MeshStandardMaterial({ color: 0x0f1622, emissive: 0xbcd2ff, emissiveIntensity: 0.55, roughness: 0.3 });
+  const RC2 = rng(404);
+  // kamienica w lokalnym układzie: front w z = 0 skierowany na +z, szerokość w wzdłuż x
+  const tenement = (C, w, h, d, ox, oz, rot) => {
+    const tint = tintMat(plasterTints[Math.floor(RC2() * plasterTints.length)]);
+    const P2 = new Parts(), floors = Math.max(3, Math.floor((h - 1.2) / 3.4)), cols = Math.max(2, Math.floor(w / 2.7));
+    P2.box(tint, w, h, d, 0, h / 2, -d / 2);
+    P2.box(M.trim, w + 0.3, 0.45, 0.5, 0, h - 0.3, 0.12); P2.box(M.trim, w + 0.1, 0.18, 0.3, 0, 4.25, 0.08);
+    P2.box(M.roof, w, 1.6, d - 1.4, 0, h + 0.8, -d / 2);
+    const cw = w / cols;
+    for (let c = 0; c < cols; c++) {
+      const x = -w / 2 + cw * (c + 0.5);
+      // parter: witryny sklepów albo brama
+      if (RC2() < 0.72) { P2.plane(RC2() < 0.65 ? shopMat : M.glassDark, cw * 0.78, 2.6, x, 1.65, 0.02); P2.box(M.trim, cw * 0.86, 0.12, 0.14, x, 3.02, 0.06); }
+      for (let f = 1; f < floors; f++) {
+        const y = 1.2 + f * 3.4 + 1.1, r = RC2();
+        P2.plane(r < 0.38 ? warmWin : r < 0.48 ? coolWin : M.glassDark, 1.15, 1.85, x, y, 0.02);
+        P2.box(M.trim, 1.4, 0.12, 0.2, x, y + 1.02, 0.08); P2.box(M.trim, 1.45, 0.08, 0.28, x, y - 0.98, 0.1);
+        P2.box(M.mullion, 0.05, 1.85, 0.04, x, y, 0.04);
+      }
+    }
+    const g = new THREE.Group(); g.position.set(ox, 0, oz); g.rotation.y = rot; C.add(g);
+    P2.build(g, { cast: false, receive: !mobile });
+  };
+  const row = (x0, x1, z, rot, seed, hMin = 15, hMax = 22, d = 12) => {
+    for (let x = x0; x < x1;) { const w = 13 + RC2() * 10, h = hMin + RC2() * (hMax - hMin); const cx = x + w / 2;
+      if (rot === 0) tenement(outside, w, h, d, cx, z, Math.PI); else tenement(outside, w, h, d, z, cx, rot);
+      x += w + 0.05; }
+  };
+  row(-150, 150, 55.2, 0);                       // naprzeciwko, po drugiej stronie ulicy (fronty na -z)
+  row(-60, 34, 68.5, -Math.PI / 2, 2, 17, 24);   // prawa pierzeja (fronty na -x)
+  row(-60, 34, -68.5, Math.PI / 2, 3, 17, 24);   // lewa pierzeja (fronty na +x)
+  for (const sg of [-1, 1]) tenement(outside, 40, 19, 30, sg * 50, -48, 0);   // gmachy kampusu za budynkiem
+  tenement(outside, 52, 21, 26, 0, -66, 0);
+  pbrTex([...CITY.mats.values()], 'plastered_wall', { rough: 1, normal: 0.8, color: null });
 
   // ludzie na placu — dwie współśrodkowe elipsy (bez przecięć) i studenci wchodzący do budynku
   const RL = rng(5);
@@ -558,6 +632,13 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   for (let i = 0; i < 300; i++) { const th = R() * Math.PI * 2, ph = 0.08 + R() * 1.3; starPos.set([Math.cos(th) * Math.cos(ph) * 380, Math.sin(ph) * 380, Math.sin(th) * Math.cos(ph) * 380], i * 3); }
   const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(starPos, 3)), new THREE.PointsMaterial({ color: 0xcfdaee, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0.75, fog: false }));
   outside.add(stars);
+  // fotograficzne tło: nocne niebo nad miastem i zabudowa na horyzoncie (Poly Haven „Zwinger Night”, CC0)
+  let bgOut = null;
+  TL.loadAsync(new URL(`../assets/hdri/zwinger_night_${mobile ? 4 : 8}k_tonemapped.jpg`, import.meta.url).href).then(t => {
+    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; bgOut = t;
+    sky.visible = false; stars.visible = false;
+    try { if (isInside === false) { scene.background = bgOut; scene.fog.color.copy(BG_FOG); } } catch (e) { /* scena jeszcze się buduje */ }
+  }, e => console.warn('tło CC0:', e));
 
   // światła zewnętrzne: księżyc, niebo, iluminacja fasady
   outside.add(new THREE.HemisphereLight(0x2b4a78, 0x0a1424, 0.7));
@@ -831,10 +912,22 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   // ludzie, krzesła, rośliny i drobiazgi we wnętrzu
   const RI = rng(17);
-  const addChair = (x, z, ry) => { const m = new THREE.Mesh(CHAIR, M.fabric); m.position.set(x, 0, z); m.rotation.y = ry; m.castShadow = true; inside.add(m); };
+  const addChair = (x, z, ry, slug = 'dining_chair_02', y = 0) => { const m = new THREE.Mesh(CHAIR, M.fabric); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; inside.add(m);
+    place(inside, slug, { x, y, z, ry, center: true, shadow: !mobile }).then(() => { m.visible = false; }, e => console.warn('model CC0:', e)); };
   const sit = (x, z, ry, look, y = 0) => { const m = new THREE.Mesh(bakePerson(look || randomLook(RI), q => (y < 0 ? q.sitRelax() : q.sit())), PERSON_MAT); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = !mobile; inside.add(m); blob(inside, x, z, 0.5, Math.max(0, y) + 0.02); return m; };
   const stand = (x, z, ry, look) => { const q = makePerson(look || randomLook(RI), { shadows: !mobile }); q.root.position.set(x, 0, z); q.root.rotation.y = ry; inside.add(q.root); blob(q.root, 0, 0, 0.42); return q; };
-  const addPlantIn = (kind, x, z, sc = 1, y = 0) => { const m = new THREE.Mesh(plantGeo(kind, RI), PLANT_MAT); m.position.set(x, y, z); m.scale.setScalar(sc); m.rotation.y = RI() * 6; m.castShadow = !mobile && kind !== 'hanging'; inside.add(m); if (kind !== 'hanging') blob(inside, x, z, ({ tree: 0.85, leafy: 0.55, grass: 0.75 }[kind] || 0.6) * sc * 1.25, y + 0.02); return m; };
+  const potMat = new THREE.MeshStandardMaterial({ color: 0x2c3038, roughness: 0.35, metalness: 0.1 });
+  const potGeo = new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.24, 0), new THREE.Vector2(0.3, 0.06), new THREE.Vector2(0.33, 0.55), new THREE.Vector2(0.35, 0.58), new THREE.Vector2(0.31, 0.58), new THREE.Vector2(0.3, 0.52), new THREE.Vector2(0, 0.52)], 32);
+  const PLANT_VAR = { tree: ['pachira_aquatica_01', ['a', 'b', 'c', 'd'], 1.0], leafy: ['calathea_orbifolia_01', ['a', 'b', 'c', 'd', 'e'], 1.9] };
+  const addPlantIn = (kind, x, z, sc = 1, y = 0) => {
+    if (PLANT_VAR[kind] && !mobile) {
+      const [slug, vars, ps] = PLANT_VAR[kind], v = vars[Math.floor(RI() * vars.length)], ph = (kind === 'tree' ? 0.58 : 0.4) * sc;
+      const pot = new THREE.Mesh(potGeo, potMat); pot.position.set(x, y, z); pot.scale.set(sc * (kind === 'tree' ? 1 : 0.75), ph / 0.58, sc * (kind === 'tree' ? 1 : 0.75)); pot.castShadow = true; inside.add(pot);
+      if (y === 0) blob(inside, x, z, 0.5 * sc);
+      const hide = new RegExp(`_(${vars.filter(q => q !== v).join('|')})$`);
+      place(inside, slug, { x, y: y + ph - 0.04, z, ry: RI() * 6.28, s: ps * sc, hide, center: true, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
+      return pot;
+    } const m = new THREE.Mesh(plantGeo(kind, RI), PLANT_MAT); m.position.set(x, y, z); m.scale.setScalar(sc); m.rotation.y = RI() * 6; m.castShadow = !mobile && kind !== 'hanging'; inside.add(m); if (kind !== 'hanging') blob(inside, x, z, ({ tree: 0.85, leafy: 0.55, grass: 0.75 }[kind] || 0.6) * sc * 1.25, y + 0.02); return m; };
   const LAPTOP = furnitureGeo('laptop'), CUP = furnitureGeo('cup');
   const Q2 = new Parts();
   const thing = (geo, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, PERSON_MAT); m.position.set(x, y, z); m.rotation.y = ry; inside.add(m); return m; };
@@ -853,7 +946,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     cp.build(ch); blob(inside, -28.35, -9, 0.6);
   }
   seated.push(sit(-28.32, -9, Math.PI / 2, randomLook(RI, { hair: 0xb9b6b0, shirt: 0x0b305a, pants: 0x1f2430, suit: 0x8a1f2b, bag: null, long: false, sleeves: true }), 0.05));
-  addChair(-25.85, -9.6, -Math.PI / 2); addChair(-25.85, -8.4, -Math.PI / 2);
+  addChair(-25.85, -9.6, -Math.PI / 2, 'GreenChair_01'); addChair(-25.85, -8.4, -Math.PI / 2, 'GreenChair_01');
   seated.push(sit(-25.85, -8.4, -Math.PI / 2, randomLook(RI, { bag: null })));
   const gabAssistant = stand(-25.6, -11.4, -2.2, randomLook(RI, { bag: null, shirt: 0xf1ece2, suit: 0x0b305a }));
   // na biurku: lampka bankierska, książki, dokumenty, przybornik, wizytownik, laptop, kubki
@@ -963,6 +1056,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const RS = rng(11), dummy = new THREE.Object3D(); const audience = [];
   seats.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, Math.PI, 0); dummy.updateMatrix(); chairI.setMatrixAt(i, dummy.matrix); if (RS() < 0.62) audience.push([x, z]); });
   inside.add(chairI);
+  instances(inside, 'SchoolChair_01', seats.map(([x, z]) => ({ x, z, ry: Math.PI })), { shadow: !mobile }).then(() => { chairI.visible = false; }, e => console.warn('model CC0:', e));
   const VAR = mobile ? 3 : 6;
   for (let k = 0; k < VAR; k++) {
     const list = audience.filter((_, i) => i % VAR === k);
@@ -1031,7 +1125,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     thing(tintGeo(new THREE.BoxGeometry(0.28, 0.012, 0.2), 0xfaf7f0), x - 0.05, 0.8, nz, 0.15);
     thing(tintGeo(new THREE.CylinderGeometry(0.006, 0.006, 0.14, 5).rotateZ(Math.PI / 2), 0x0b305a), x + 0.12, 0.81, nz, 0.5);
   }
-  addChair(25.75, -8.5, -Math.PI / 2); addChair(16.65, -8.5, Math.PI / 2);
+  addChair(25.75, -8.5, -Math.PI / 2, 'modern_arm_chair_01'); addChair(16.65, -8.5, Math.PI / 2, 'modern_arm_chair_01');
   thing(CUP, 19.4, 0.795, -8.2); thing(CUP, 23.1, 0.795, -8.9); thing(CUP, 25.0, 0.795, -8.3); thing(CUP, 20.9, 0.795, -8.95);
   addPlantIn('leafy', 21.2, -8.5, 0.32, 0.795);
   thing(tintGeo(new THREE.CylinderGeometry(0.07, 0.08, 0.28, 16), 0xcfe0ee), 22.6, 0.935, -8.4);
@@ -1047,23 +1141,20 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   }
   const teamLamp = new THREE.PointLight(0xffd9a0, 18, 9, 2); teamLamp.position.set(21.2, 2.2, -8.5); inside.add(teamLamp);
   // kącik wypoczynkowy: sofa, fotele, stolik
-  Q3.box(M.fabric, 2.3, 0.42, 0.85, 27.6, 0.21, -2.95); Q3.box(M.fabric, 2.3, 0.55, 0.22, 27.6, 0.69, -2.45);
-  for (const dx of [-1.25, 1.25]) Q3.box(M.fabric, 0.2, 0.62, 0.85, 27.6 + dx, 0.31, -2.95);
-  Q3.cyl(M.stone, 0.48, 0.48, 0.05, 27.6, 0.42, -4.45, 28); Q3.cyl(M.gold, 0.04, 0.05, 0.4, 27.6, 0.2, -4.45, 8);
-  for (const [x, ry] of [[25.8, Math.PI / 2], [29.4, -Math.PI / 2]]) {
-    const a = new THREE.Group(); a.position.set(x, 0, -4.45); a.rotation.y = ry; inside.add(a);
-    const ap = new Parts(); ap.box(M.fabric, 0.8, 0.42, 0.78, 0, 0.21, 0); ap.box(M.fabric, 0.8, 0.5, 0.18, 0, 0.67, -0.32); ap.box(M.fabric, 0.14, 0.55, 0.78, -0.4, 0.28, 0); ap.box(M.fabric, 0.14, 0.55, 0.78, 0.4, 0.28, 0); ap.build(a);
-  }
+  place(inside, 'Sofa_01', { x: 27.6, z: -2.75, ry: Math.PI, s: 1.25, center: true, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
+  place(inside, 'modern_coffee_table_01', { x: 27.6, z: -4.45, ry: Math.PI / 2, center: true, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
+  place(inside, 'modern_arm_chair_01', { x: 25.75, z: -4.45, ry: Math.PI / 2, center: true, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
+  place(inside, 'modern_arm_chair_01', { x: 29.45, z: -4.45, ry: -Math.PI / 2, center: true, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
+  place(inside, 'brass_vase_01', { x: 24.6, y: 0.8, z: -14.5, s: 0.7, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
+  place(inside, 'wall_clock', { x: 9.6, y: 4.7, z: -4.5, ry: -Math.PI / 2, s: 1.6, raw: true, shadow: false }).catch(e => console.warn('model CC0:', e));
   // komoda z książkami przy tylnej ścianie i ekspres do kawy
   Q3.box(M.wood, 7, 0.8, 0.45, 22.2, 0.4, -14.5);
   const RC = rng(29);
   for (let x = 19.0; x < 21.6;) { const w = 0.06 + RC() * 0.06, h = 0.22 + RC() * 0.1; Q3.box(RC() < 0.5 ? M.navy : RC() < 0.5 ? M.trim : M.woodDark, w, h, 0.18, x, 0.8 + h / 2, -14.5); x += w + 0.01; }
   Q3.cyl(M.gold, 0.06, 0.09, 0.3, 24.6, 0.95, -14.5, 12); Q3.sph(M.gold, 0.08, 24.6, 1.16, -14.5);
-  Q3.box(M.stone, 2.4, 0.95, 0.55, 14.6, 0.475, -14.5); Q3.box(M.navy, 0.38, 0.46, 0.36, 14.1, 1.18, -14.55);
-  Q3.box(M.gold, 2.45, 0.03, 0.58, 14.6, 0.965, -14.5);
+  place(inside, 'CoffeeCart_01', { x: 14.7, z: -14.35, s: 1.0, center: true, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
   Q3.build(inside);
   addPlantIn('leafy', 23.4, -14.5, 0.45, 0.8); addPlantIn('leafy', 25.6, -14.5, 0.4, 0.8);
-  thing(CUP, 14.8, 0.98, -14.45); thing(CUP, 15.05, 0.98, -14.6); thing(CUP, 15.3, 0.98, -14.4);
   // flipchart z planem projektu
   const flipTex = canvasTex(600, 760, (g, w, h) => {
     g.fillStyle = '#fbf9f4'; g.fillRect(0, 0, w, h);
@@ -1102,10 +1193,10 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const TABLE = furnitureGeo('roundTable'), STOOL = furnitureGeo('stool');
   for (const sg of [-1, 1]) {
     const T = new THREE.Vector3(sg * 4.39, 0, -14.38);
-    thing(TABLE, T.x, 0, T.z);
+    { const tb = thing(TABLE, T.x, 0, T.z); place(inside, 'round_wooden_table_02', { x: T.x, z: T.z, center: true, shadow: !mobile }).then(() => { tb.visible = false; }, e => console.warn('model CC0:', e)); }
     const inward = new THREE.Vector3(-T.x, 0, -10 - T.z).normalize(), tang = new THREE.Vector3(inward.z, 0, -inward.x).multiplyScalar(-sg);
     for (const d of [inward, tang]) {
-      const sp = T.clone().addScaledVector(d, 0.82); thing(STOOL, sp.x, 0, sp.z);
+      const sp = T.clone().addScaledVector(d, 0.82); { const st = thing(STOOL, sp.x, 0, sp.z); place(inside, 'metal_stool_02', { x: sp.x, z: sp.z, center: true, shadow: !mobile }).then(() => { st.visible = false; }, e => console.warn('model CC0:', e)); }
       const face = Math.atan2(T.x - sp.x, T.z - sp.z);
       seated.push(sit(sp.x, sp.z, face));
       const lp = T.clone().addScaledVector(d, 0.25); thing(LAPTOP, lp.x, 0.76, lp.z, face + Math.PI);
@@ -1260,7 +1351,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   for (let x = RX - 6.4; x <= RX + 6.4; x += 1.6) U.box(M.gold, 0.03, HW - 0.4, 0.03, x, MIDY - 0.2, -18.2);
   U.box(walnut, 13.2, 0.45, 4.1, RX, FL + 0.225, -16.15);
   U.box(walnut, 9.4, 0.8, 0.9, RX, FL + 0.45 + 0.4, -14.6); U.box(M.gold, 9.45, 0.03, 0.95, RX, FL + 1.265, -14.6);
-  for (const dx of [-2.3, 2.3]) { U.box(leather, 0.78, 1.7, 0.14, RX + dx, FL + 0.45 + 0.95, -16.05); U.box(leather, 0.7, 0.12, 0.6, RX + dx, FL + 0.45 + 0.46, -15.7); }
+  for (const dx of [-2.3, 2.3]) place(inside, 'WoodenChair_01', { x: RX + dx, y: FL + 0.45, z: -15.75, s: 0.85, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
   place(inside, 'WoodenChair_01', { x: RX, y: FL + 0.45, z: -15.75, s: 1.0, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
   const judge = { bag: null, suit: 0x15161b, pants: 0x15161b, shirt: 0x5a2a6e, sleeves: true };
   for (const dx of [-2.3, 0, 2.3]) seated.push(sit(RX + dx, -15.65, 0, randomLook(RI, { ...judge, long: RU() < 0.5 }), FL + 0.45));
@@ -1283,7 +1374,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     U.box(walnut, 3.4, 0.07, 0.9, tx, FL + 0.76, -10.6); U.box(walnut, 3.3, 0.7, 0.05, tx, FL + 0.4, -11.02);
     for (const ex of [-1.6, 1.6]) U.box(walnut, 0.08, 0.72, 0.85, tx + ex, FL + 0.37, -10.6);
     for (const dx of [-0.9, 0.9]) {
-      const ch = new THREE.Mesh(CHAIR, leather); ch.position.set(tx + dx, FL, -9.65); ch.rotation.y = Math.PI; ch.castShadow = !mobile; inside.add(ch);
+      addChair(tx + dx, -9.65, Math.PI, 'dining_chair_02', FL);
       seated.push(sit(tx + dx, -9.65, Math.PI, randomLook(RI, { bag: null, suit: 0x15161b, shirt: tx < RX ? 0x2f6a4a : 0x8a1f2b, sleeves: true }), FL));
       thing(LAPTOP, tx + dx, FL + 0.8, -10.55, 0);
       const pp = tintGeo(new THREE.BoxGeometry(0.22, 0.01, 0.3), 0xfaf7f0); pp.translate(tx + dx + 0.4, FL + 0.805, -10.5); bookGeos.push(pp);
@@ -1316,6 +1407,9 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     place(inside, 'ArmChair_01', { x: -14.2, y: FL, z: -2.0, ry: Math.PI + 0.6, s: 1.0, shadow: !mobile }).catch(warn);
     place(inside, 'ArmChair_01', { x: -16.0, y: FL, z: -1.6, ry: Math.PI - 0.4, s: 1.0, shadow: !mobile }).catch(warn);
     for (const z of [-4.2, -9.0, -13.8]) place(inside, 'fancy_picture_frame_01', { x: 31.86, y: FL + 3.4, z, ry: -Math.PI / 2, s: 2.0, raw: true, shadow: false }).catch(warn);
+    place(inside, 'vintage_grandfather_clock_01', { x: -24.45, y: FL, z: -0.5, ry: Math.PI, center: true, shadow: !mobile }).catch(warn);
+    for (const tz of libTables) place(inside, 'book_encyclopedia_set_01', { x: -21.9, y: FL + 0.8, z: tz - 0.35, ry: 0.15, s: 0.9, shadow: false }).catch(warn);
+    for (const tx of [RX - 5.0, RX + 5.0]) place(inside, 'binder_notebook', { x: tx - 0.4, y: FL + 0.8, z: -10.75, ry: Math.PI, center: true, shadow: false }).catch(warn);
     place(inside, 'ClassicConsole_01', { x: 10.95, y: FL, z: -6.0, ry: Math.PI / 2, s: 1.0, shadow: !mobile }).catch(warn);
     place(inside, 'potted_plant_02', { x: 11.3, y: FL, z: -17.3, ry: 2, s: 1.5, shadow: !mobile }).catch(warn);
   }
@@ -1351,14 +1445,15 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   let uTarget = 0, uCur = 0, ptrX = 0, ptrY = 0, pX = 0, pY = 0, shift = { x: 0, y: 0 }, W = 1, Hh = 1;
   let isInside = null, running = true, still = false;
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3(), proj = new THREE.Vector3();
-  const OUT_BG = new THREE.Color(0x0a1d36), IN_BG = new THREE.Color(0xefe9dd);
+  const OUT_BG = new THREE.Color(0x0a1d36), IN_BG = new THREE.Color(0xefe9dd), BG_FOG = new THREE.Color(0x2c251e);
+  scene.backgroundRotation.set(0, BG_ROT, 0); scene.backgroundIntensity = 0.55;
   scene.fog = new THREE.Fog(OUT_BG.clone(), 70, 330);
 
   function setInside(v) {
     if (v === isInside) return; isInside = v;
     inside.visible = v; outside.visible = !v;
-    scene.background = v ? IN_BG : null;
-    scene.fog.color.copy(v ? IN_BG : OUT_BG); scene.fog.near = v ? 30 : 70; scene.fog.far = v ? 110 : 330;
+    scene.background = v ? IN_BG : bgOut;
+    scene.fog.color.copy(v ? IN_BG : bgOut ? BG_FOG : OUT_BG); scene.fog.near = v ? 30 : 90; scene.fog.far = v ? 110 : 420;
     scene.environment = v ? envIn : (envOut || envIn);
     scene.environmentIntensity = v ? 0.55 : (envOut ? 0.6 : 0.25);
     renderer.toneMappingExposure = v ? 0.88 : 1.05;

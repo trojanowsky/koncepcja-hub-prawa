@@ -225,10 +225,10 @@ uniform float plzHgt;
 	float plzH = saturate( 1.0 - ( vPlzW.y - plzHgt ) * 2.0 );
 	float plzPud = texture2D( plzNoise, vPlzW.xz * 0.043 ).r;
 	float plzMac = texture2D( plzNoise, vPlzW.xz * 0.0091 + vec2( 0.37, 0.61 ) ).g;
-	float plzWetK = smoothstep( 0.55, 0.8, plzPud ) * plzWetAmt * plzUpK * plzH;
+	float plzWetK = smoothstep( 0.45, 0.95, plzPud ) * plzWetAmt * plzUpK * plzH;
 	diffuseColor.rgb *= mix( 1.0, 0.78 + 0.44 * plzMac, plzMacro ) * ( 1.0 - 0.35 * plzWetK );`;
   const FRAG_ROUGH = `
-	roughnessFactor = mix( roughnessFactor, 0.2, plzWetK );`;
+	roughnessFactor = mix( roughnessFactor, 0.55, plzWetK );   // matowo-wilgotne zamiast lustra: lustrzane kałuże migotały przy ruchu kamery`;
   const FRAG_NORMAL = `
 	{
 		vec3 plzNm = mix( normal, nonPerturbedNormal, plzWetK );
@@ -299,8 +299,8 @@ uniform float plzHgt;
 
   // kategorie nawierzchni po teksturze (tekstury wczytują się asynchronicznie — uzupełniamy później)
   const slugOf = m => { const im = m && m.map && m.map.image; return (im && (im.currentSrc || im.src)) || ''; };
-  const CAT = [[/PavingStones/i, { wet: 1.0, macro: 0.5 }], [/asphalt/i, { wet: 1.0, macro: 0.7 }],
-    [/granite/i, { wet: 0.6, macro: 0.55 }], [/Grass/i, { wet: 0.0, macro: 0.8 }]];
+  const CAT = [[/PavingStones/i, { wet: 0.5, macro: 0.5 }], [/asphalt/i, { wet: 0.5, macro: 0.7 }],
+    [/granite/i, { wet: 0.3, macro: 0.55 }], [/Grass/i, { wet: 0.0, macro: 0.8 }]];
   const categorize = mat => {
     const p = mat.userData.plzPatch; if (!p || p.mu.fixed) return;
     const s = slugOf(mat); if (!s) return;
@@ -330,7 +330,7 @@ uniform float plzHgt;
       if (box.max.y < 0.3 && box.min.y > -0.5 && area > 1.0) flat.add(m); else bad.add(m);
     });
     for (const m of flat) if (!bad.has(m) && !grass.has(m)) {
-      if (m === M.ground) patch(m, { wet: 0.75, macro: 1.0, fixed: true }); else patch(m);
+      if (m === M.ground) patch(m, { wet: 0.35, macro: 1.0, fixed: true }); else patch(m, { wet: 0.3 });
       categorize(m);
     }
     for (const m of grass) if (!bad.has(m) && !flat.has(m)) patch(m, { wet: 0, macro: 0, up: 1, hgt: 0.9, fixed: true });
@@ -395,8 +395,8 @@ uniform float plzHgt;
 
   safe('łatka nawierzchni', () => {
     if (!noiseTex) throw new Error('brak szumu');
-    patch(M.plaza, { wet: 1.0, macro: 0.5, fixed: true });
-    patch(M.ground, { wet: 0.75, macro: 1.0, fixed: true });
+    patch(M.plaza, { wet: 0.5, macro: 0.5, fixed: true });
+    patch(M.ground, { wet: 0.35, macro: 1.0, fixed: true });
     scanGround();
   });
 

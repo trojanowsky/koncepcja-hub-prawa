@@ -69,3 +69,7 @@ Licence CC0 1.0. Maps re-encoded with macOS sips to 1024 px (roughness 512 px) t
 - **Smoked Walnut Veneer** — Jenelle van Heerden — https://polyhaven.com/a/smoked_walnut_veneer — CC0 1.0 — `assets/textures/smoked_walnut_veneer/`
 - **White Stucco** — Amal Kumar — https://polyhaven.com/a/white_stucco — CC0 1.0 — `assets/textures/white_stucco/`
 - **Zwinger Night** (HDRI) — Greg Zaal — https://polyhaven.com/a/zwinger_night — CC0 1.0 — `assets/hdri/zwinger_night_1k.hdr`
+
+## More assets (round 2)
+
+Street lamps, benches, statue, library and court furniture, terrain and building textures, interior HDRI: see [credits/round2.md](credits/round2.md). All CC0 1.0.

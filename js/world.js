@@ -326,6 +326,44 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const doorGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4.4), M.glow); doorGlow.position.set(0, 2.8, 0.03); outside.add(doorGlow);
   const plazaFrame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(80, 0.01, 34)), new THREE.LineBasicMaterial({ color: 0xc9a24a, transparent: true, opacity: 0.55 }));
   plazaFrame.position.set(0, 0.03, 18); outside.add(plazaFrame);
+
+  // banery między kolumnami loggii: cztery obszary działalności Centrum
+  const bannerDefs = [['NAUKA', 'Badania i publikacje z zakresu prawa nowych technologii'], ['EDUKACJA', 'Szkolenia i podnoszenie kwalifikacji specjalistów'], ['PROJEKTY', 'Granty krajowe i współpraca z podmiotami rynkowymi'], ['WSPÓŁPRACA', 'Konferencje, seminaria i spotkania branżowe']];
+  const banners = [];
+  const bannerGeo = (() => {
+    const gm = new THREE.PlaneGeometry(1.84, 5.5, 1, 30); gm.translate(0, -2.75, 0);
+    const pa = gm.attributes.position;
+    for (let k = 0; k < pa.count; k++) { const y = pa.getY(k), x = pa.getX(k); pa.setZ(k, Math.sin(-y * 1.15) * 0.05 + Math.sin(-y * 0.6 + x) * 0.025); }
+    gm.computeVertexNormals(); return gm;
+  })();
+  [-6, -3, 3, 6].forEach((x, i) => {
+    const [word, desc] = bannerDefs[i];
+    const tex = canvasTex(420, 1256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0d3866'); gr.addColorStop(1, '#082648');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(214,168,78,.9)'; g.lineWidth = 3; g.strokeRect(20, 20, w - 40, h - 40);
+      g.strokeStyle = 'rgba(214,168,78,.35)'; g.lineWidth = 1.5; g.strokeRect(30, 30, w - 60, h - 60);
+      g.textAlign = 'center';
+      g.fillStyle = '#d6a84e'; g.font = '600 21px Inter, sans-serif'; g.letterSpacing = '5px'; g.fillText('CPNT · WPiA UW', w / 2 + 2, 96); g.letterSpacing = '0px';
+      drawScales(g, w / 2, 250, 112, '#d6a84e');
+      let fs = 86; g.font = `500 ${fs}px "Playfair Display", Georgia, serif`;
+      while (g.measureText(word).width > w - 70 && fs > 40) { fs -= 2; g.font = `500 ${fs}px "Playfair Display", Georgia, serif`; }
+      g.fillStyle = '#ffffff'; g.fillText(word, w / 2, 470);
+      g.fillStyle = '#d6a84e'; g.fillRect(w / 2 - 34, 512, 68, 3);
+      g.fillStyle = '#d5deea'; g.font = '400 30px Inter, sans-serif';
+      const words = desc.split(' '), lines = []; let ln = '';
+      for (const wd of words) { const tst = ln ? ln + ' ' + wd : wd; if (g.measureText(tst).width > w - 100 && ln) { lines.push(ln); ln = wd; } else ln = tst; }
+      lines.push(ln); lines.forEach((l, k) => g.fillText(l, w / 2, 590 + k * 46));
+      g.fillStyle = '#d6a84e'; g.font = 'italic 500 44px "Playfair Display", Georgia, serif'; g.fillText(`0${i + 1} / 04`, w / 2, 1140);
+    });
+    const piv = new THREE.Group(); piv.position.set(x, 14.12, 2.35); outside.add(piv);
+    const cloth = new THREE.Mesh(bannerGeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32 }));
+    cloth.castShadow = true; piv.add(cloth);
+    const rodTop = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.12, 10), M.gold); rodTop.rotation.z = Math.PI / 2; rodTop.position.y = 0.02; piv.add(rodTop);
+    const rodBot = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.98, 10), M.gold); rodBot.rotation.z = Math.PI / 2; rodBot.position.set(0, -5.5, Math.sin(5.5 * 1.15) * 0.05 + Math.sin(5.5 * 0.6) * 0.025); piv.add(rodBot);
+    for (const e of [-1, 1]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), M.gold); cap.position.set(e * 1.0, -5.5, rodBot.position.z); piv.add(cap); }
+    banners.push(piv);
+  });
   const leaves = [];
   for (const s of [-1, 1]) {
     const pivot = new THREE.Group(); pivot.position.set(s * 1.6, 0.68, RZ + 0.02);
@@ -1010,6 +1048,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
     const open = smooth(0.6, 2.1, uCur);
     leaves.forEach(({ pivot, s }) => { pivot.rotation.y = s * -1.45 * open; });
+    banners.forEach((b, i) => { b.rotation.x = Math.sin(t * 0.7 + i * 1.7) * 0.012; b.rotation.z = Math.sin(t * 0.45 + i) * 0.004; });
 
     if (!still) {
       if (outside.visible) { crowdOut.forEach(w => walk(w, dt)); talkOut.forEach((q, i) => (i % 3 === 0 ? q.talk(t, i) : q.stand())); }

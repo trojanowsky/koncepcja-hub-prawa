@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=30">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -96,12 +96,17 @@
     <div class="panel">
       <p class="eyebrow">O nas</p>
       <h2 id="t-onas">Alternatywne zaplecze eksperckie prawa nowych technologii</h2>
-      <p>CPNT wspiera rozwój nauki oraz działania dotyczące polityki publicznej. Jest platformą współpracy uczelni, sektora prywatnego i instytucji publicznych.</p>
-      <p>Organizujemy konferencje, seminaria i spotkania branżowe, prowadzimy szkolenia dla specjalistów i łączymy działalność statutową z projektową.</p>
+      <p>CPNT wspiera rozwój nauki oraz działania dotyczące polityki publicznej. Tworzymy alternatywne zaplecze eksperckie w zakresie prawa nowych technologii i praktycznego wdrażania produktów.</p>
+      <ul class="facts">
+        <li><b>Platforma współpracy</b>Uczelnia, sektor prywatny i instytucje publiczne wymieniają się wiedzą i doświadczeniem.</li>
+        <li><b>Ekosystem wydarzeń</b>Konferencje, seminaria i spotkania branżowe łączą kluczowych uczestników rynku.</li>
+        <li><b>Model mieszany</b>Działalność statutowa, projektowa i usługowa, z naciskiem na edukację specjalistów.</li>
+      </ul>
       <div class="partner">
         <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/cp-logotyp.svg" alt="Code &amp; Pepper" width="110" height="36">
-        <p><b>Partner strategiczny i technologiczny</b>Od ponad 16 lat tworzy oprogramowanie dla sektora finansowego i ochrony zdrowia.</p>
+        <p><b>Partner strategiczny i technologiczny</b>Code &amp; Pepper od ponad 16 lat tworzy oprogramowanie dla sektora finansowego i ochrony zdrowia na całym świecie.</p>
       </div>
+      <div class="row-btns"><button class="btn btn-navy" data-open="tpl-onas">Pełny opis Centrum</button></div>
     </div>
   </div>
 </section>
@@ -116,12 +121,13 @@
         <div><dt>150+</dt><dd>publikacji kierownika Centrum</dd></div>
         <div><dt>20+</dt><dd>ekspertów prawa i technologii</dd></div>
         <div><dt>16+</dt><dd>lat doświadczenia partnera technologicznego</dd></div>
-        <div><dt>3</dt><dd>obszary działalności</dd></div>
+        <div><dt>3</dt><dd>obszary działalności: nauka, edukacja, projekty</dd></div>
       </dl>
       <ul class="pillars">
-        <li><b>Nauka</b> Badania i publikacje z prawa nowych technologii</li>
+        <li><b>Nauka</b> Badania i publikacje z zakresu prawa nowych technologii</li>
         <li><b>Edukacja</b> Szkolenia i podnoszenie kwalifikacji specjalistów</li>
-        <li><b>Projekty</b> Granty krajowe i współpraca z rynkiem</li>
+        <li><b>Projekty</b> Granty krajowe i współpraca z podmiotami rynkowymi</li>
+        <li><b>Współpraca</b> Konferencje, seminaria i spotkania branżowe</li>
       </ul>
       <div class="row-btns"><button class="btn btn-navy" data-open="tpl-studenci">Dla studentów</button></div>
     </div>
@@ -290,6 +296,28 @@
     </div>
   </div>
 </template>
+<template id="tpl-onas">
+  <p class="role">O nas</p>
+  <h2 id="modal-title">Centrum Prawa Nowych Technologii</h2>
+  <p class="lead-m">Alternatywne zaplecze eksperckie prawa nowych technologii na Wydziale Prawa i Administracji Uniwersytetu Warszawskiego.</p>
+  <div class="about-grid">
+    <section><h3>Cel</h3><p>CPNT wspiera rozwój nauki oraz działania dotyczące polityki publicznej. Celem CPNT jest stworzenie alternatywnego zaplecza eksperckiego w zakresie prawa nowych technologii i praktycznego wdrażania produktów.</p></section>
+    <section><h3>Platforma współpracy</h3><p>CPNT na Wydziale Prawa i Administracji stanowi platformę współpracy między uczelnią, sektorem prywatnym i instytucjami publicznymi, umożliwiając wymianę wiedzy i doświadczeń.</p></section>
+    <section><h3>Ekosystem wydarzeń</h3><p>CPNT tworzy wyjątkowy ekosystem skupiony wokół wydarzeń takich jak konferencje, seminaria oraz spotkania branżowe, które mają ułatwiać dzielenie się wiedzą i nawiązywanie kontaktów między kluczowymi uczestnikami rynku.</p></section>
+    <section><h3>Edukacja i model działania</h3><p>CPNT prowadzi działalność edukacyjną, głównie w zakresie podnoszenia kwalifikacji specjalistów działających na rynku. Funkcjonuje w modelu mieszanym, łącząc działalność statutową z projektową i usługową.</p></section>
+  </div>
+  <h3 class="mini-h">Cztery obszary</h3>
+  <ul class="pillars pillars-2">
+    <li><b>Nauka</b> Badania i publikacje z zakresu prawa nowych technologii</li>
+    <li><b>Edukacja</b> Szkolenia i podnoszenie kwalifikacji specjalistów</li>
+    <li><b>Projekty</b> Granty krajowe i współpraca z podmiotami rynkowymi</li>
+    <li><b>Współpraca</b> Konferencje, seminaria i spotkania branżowe</li>
+  </ul>
+  <div class="partner">
+    <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/cp-logotyp.svg" alt="Code &amp; Pepper" width="110" height="36">
+    <p><b>Partner strategiczny i technologiczny</b>Naszym partnerem strategicznym i technologicznym jest spółka Code &amp; Pepper, która od ponad 16 lat specjalizuje się w tworzeniu oprogramowania dla sektora finansowego oraz ochrony zdrowia na całym świecie.</p>
+  </div>
+</template>
 <template id="tpl-gajos">
   <div class="bio">
     <img src="https://high-tech.wpia.uw.edu.pl/wp-content/uploads/2026/05/karol-gajos.png" alt="Karol Gajos">
@@ -298,6 +326,7 @@
       <h2 id="modal-title">Karol Gajos</h2>
       <p>Menedżer z wieloletnim doświadczeniem w branży IT, od października 2024 roku CEO Code &amp; Pepper — polskiego software house’u specjalizującego się w rozwiązaniach dla sektora FinTech. Doświadczenie w zarządzaniu strategicznym zdobywał, prowadząc projekty o wysokim stopniu złożoności.</p>
       <p>W pracy stawia na innowacyjność, wierząc, że technologia — w tym sztuczna inteligencja — powinna przede wszystkim służyć rozwiązywaniu realnych problemów użytkowników przy zachowaniu najwyższych standardów bezpieczeństwa.</p>
+      <p>Specjalizuje się w strategicznym zarządzaniu projektami technologicznymi oraz tworzeniu produktów, które łączą rygorystyczne wymogi bezpieczeństwa sektora finansowego z najwyższą jakością doświadczenia użytkownika (UX). Pod jego kierownictwem Code &amp; Pepper zyskało renomę partnera, który dostarcza kompleksowe rozwiązania: od bankowości cyfrowej, przez systemy płatnicze, aż po zaawansowane platformy inwestycyjne. Jest ceniony za pragmatyczne podejście do rozwoju oprogramowania oraz umiejętność skalowania zespołów inżynierskich w wymagających, międzynarodowych środowiskach biznesowych.</p>
     </div>
   </div>
 </template>
@@ -387,7 +416,7 @@
   </dl>
 </template>
 
-<script>window.CPNT_V = 29;</script>
-<script type="module" src="js/main.js?v=29"></script>
+<script>window.CPNT_V = 30;</script>
+<script type="module" src="js/main.js?v=30"></script>
 </body>
 </html>

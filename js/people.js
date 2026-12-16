@@ -38,6 +38,13 @@ export function makePerson(look, { shadows = true } = {}) {
   const torso = new THREE.CapsuleGeometry(0.145, 0.27, 4, 12); torso.scale(1.22, 1, 0.78); up.push(tint(at(torso, 0, 1.24, 0), look.shirt));
   up.push(tint(at(new THREE.CylinderGeometry(0.045, 0.05, 0.09, 10), 0, 1.5, 0), look.skin));
   const head = new THREE.SphereGeometry(0.107, 18, 14); head.scale(1, 1.1, 1.02); up.push(tint(at(head, 0, 1.625, 0.005), look.skin));
+  for (const sx of [-1, 1]) {
+    up.push(tint(at(new THREE.SphereGeometry(0.013, 8, 6), sx * 0.037, 1.643, 0.1), 0x1d1712));
+    up.push(tint(at(new THREE.BoxGeometry(0.03, 0.006, 0.006), sx * 0.037, 1.668, 0.1), look.hair));
+    const ear = new THREE.SphereGeometry(0.024, 8, 6); ear.scale(0.55, 1, 1); up.push(tint(at(ear, sx * 0.106, 1.625, 0), look.skin));
+  }
+  const nose = new THREE.SphereGeometry(0.016, 8, 6); nose.scale(0.9, 1.1, 1.2); up.push(tint(at(nose, 0, 1.615, 0.11), look.skin));
+  up.push(tint(at(new THREE.BoxGeometry(0.034, 0.005, 0.006), 0, 1.583, 0.101), 0x9a5a4a));
   const hair = new THREE.SphereGeometry(0.116, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.52); hair.scale(1, 1.08, 1.05); up.push(tint(at(hair, 0, 1.64, -0.008), look.hair));
   if (look.long) up.push(tint(at(new THREE.BoxGeometry(0.2, 0.26, 0.07), 0, 1.53, -0.085), look.hair));
   if (look.bag) up.push(tint(at(new THREE.BoxGeometry(0.26, 0.32, 0.13), 0, 1.22, -0.17), look.bag));
@@ -71,6 +78,7 @@ export function makePerson(look, { shadows = true } = {}) {
   };
   P.stand = () => { body.position.y = 0; legs.forEach(l => { l.rotation.x = 0; }); knees.forEach(k => { k.rotation.x = 0; }); arms.forEach(a => { a.rotation.x = 0.03; }); elbows.forEach(e => { e.rotation.x = -0.14; }); };
   P.sit = () => { body.position.y = -0.41; legs.forEach(l => { l.rotation.x = -Math.PI / 2; }); knees.forEach(k => { k.rotation.x = Math.PI / 2; }); arms.forEach(a => { a.rotation.x = -0.6; }); elbows.forEach(e => { e.rotation.x = -1.0; }); };
+  P.sitRelax = () => { P.sit(); arms[0].rotation.set(-0.35, 0, 0.15); arms[1].rotation.set(-0.35, 0, -0.15); elbows.forEach(e => { e.rotation.x = -0.75; }); };
   P.talk = (t, k = 0) => { arms[1].rotation.x = -0.55 + Math.sin(t * 2.1 + k) * 0.3; elbows[1].rotation.x = -0.95 + Math.sin(t * 1.7 + k) * 0.3; arms[0].rotation.x = 0.05 + Math.sin(t * 0.9 + k) * 0.05; body.rotation.y = Math.sin(t * 0.6 + k) * 0.12; };
   P.type = (t, k = 0) => { elbows[0].rotation.x = -1.0 + Math.sin(t * 9 + k) * 0.05; elbows[1].rotation.x = -1.0 + Math.sin(t * 9 + k + 1.7) * 0.05; body.rotation.y = Math.sin(t * 0.4 + k) * 0.08; };
   P.present = (t) => { arms[0].rotation.x = -1.2 + Math.sin(t * 0.8) * 0.3; arms[0].rotation.z = -0.35; elbows[0].rotation.x = -0.3; arms[1].rotation.x = -0.3; elbows[1].rotation.x = -1.1; };

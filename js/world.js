@@ -6,7 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { makePerson, bakePerson, randomLook, plantGeo, furnitureGeo, tint as tintGeo, PERSON_MAT, PLANT_MAT } from './people.js?v=12';
+import { makePerson, bakePerson, randomLook, plantGeo, furnitureGeo, tint as tintGeo, PERSON_MAT, PLANT_MAT } from './people.js?v=13';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -631,7 +631,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   // ludzie, krzesła, rośliny i drobiazgi we wnętrzu
   const RI = rng(17);
   const addChair = (x, z, ry) => { const m = new THREE.Mesh(CHAIR, M.fabric); m.position.set(x, 0, z); m.rotation.y = ry; m.castShadow = true; inside.add(m); };
-  const sit = (x, z, ry, look, y = 0) => { const m = new THREE.Mesh(bakePerson(look || randomLook(RI), q => q.sit()), PERSON_MAT); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = !mobile; inside.add(m); blob(inside, x, z, 0.5); return m; };
+  const sit = (x, z, ry, look, y = 0) => { const m = new THREE.Mesh(bakePerson(look || randomLook(RI), q => (y < 0 ? q.sitRelax() : q.sit())), PERSON_MAT); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = !mobile; inside.add(m); blob(inside, x, z, 0.5); return m; };
   const stand = (x, z, ry, look) => { const q = makePerson(look || randomLook(RI), { shadows: !mobile }); q.root.position.set(x, 0, z); q.root.rotation.y = ry; inside.add(q.root); blob(q.root, 0, 0, 0.42); return q; };
   const addPlantIn = (kind, x, z, sc = 1, y = 0) => { const m = new THREE.Mesh(plantGeo(kind, RI), PLANT_MAT); m.position.set(x, y, z); m.scale.setScalar(sc); m.rotation.y = RI() * 6; m.castShadow = !mobile && kind !== 'hanging'; inside.add(m); if (kind !== 'hanging') blob(inside, x, z, ({ tree: 0.85, leafy: 0.55, grass: 0.75 }[kind] || 0.6) * sc * 1.25, y + 0.02); return m; };
   const LAPTOP = furnitureGeo('laptop'), CUP = furnitureGeo('cup');

@@ -306,3 +306,12 @@ body.flat .teams{display:grid}
 .about-grid p{margin:0;font-size:.92rem}
 @media (max-width:640px){.about-grid{grid-template-columns:1fr}}
 @media (max-width:820px){.panel .facts{display:none}}
+
+/* Czytelność nagłówka na tle fotorealistycznej sceny: miękka ciemna winieta za tekstem i mocniejsze cienie */
+.scene-hero .panel-clear{position:relative}
+.scene-hero .panel-clear::before{content:"";position:absolute;z-index:-1;inset:-18% -38% -18% -30%;background:radial-gradient(ellipse 62% 58% at 42% 50%,rgba(4,10,22,.78) 0%,rgba(4,10,22,.58) 42%,rgba(4,10,22,.22) 70%,rgba(4,10,22,0) 100%);pointer-events:none}
+.scene-hero .kicker{color:#e4ecf7;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.6)}
+.scene-hero h1{text-shadow:0 2px 4px rgba(0,0,0,.55),0 10px 40px rgba(0,0,0,.55)}
+.scene-hero h1 .g{color:#f3c76a;text-shadow:0 1px 0 rgba(40,24,0,.9),0 2px 6px rgba(0,0,0,.75),0 0 26px rgba(0,0,0,.6)}
+.panel-clear .lead{color:#eef3f9;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+body.flat .scene-hero .panel-clear::before{display:none}

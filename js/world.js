@@ -174,7 +174,7 @@ function walk(w, dt) {
 /* ======================================================================= */
 export async function createWorld(canvas, { mobile = false, onHotspots, onState } = {}) {
   loadCrowd(mobile);
-  if (mobile) setLite(['street_lamp_01', 'GreenChair_01', 'WoodenChair_01']);
+  if (mobile) setLite(['street_lamp_01', 'GreenChair_01', 'WoodenChair_01', 'Sofa_01', 'sofa_02', 'modern_arm_chair_01', 'modern_coffee_table_01', 'coffee_table_round_01', 'CoffeeCart_01']);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -244,7 +244,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   M.facade.userData.worldUV = 2.4; M.trim.userData.worldUV = 1.8; M.wall.userData.worldUV = 2.6;
   pbrTex(M.facade, 'white_stucco', { color: 0xe6d8bf, rough: 1, normal: 0.9 });
   pbrTex(M.trim, 'white_stucco', { color: 0xf5eee1, rough: 1, normal: 0.6 });
-  if (!mobile) pbrTex(M.wall, 'white_stucco', { color: 0xf4efe6, rough: 1, normal: 0.25 });
+
 
   /* --------- Cienie kontaktowe i tekstury podłóg --------- */
   const blobTex = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0.45)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
@@ -648,7 +648,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   Object.assign(moon.shadow.camera, { left: -50, right: 50, top: 40, bottom: -30, near: 10, far: 200 }); moon.shadow.bias = -0.0005;
   outside.add(moon, moon.target);
   for (const x of [-20, -8, 8, 20, 0]) {
-    const sp = new THREE.SpotLight(0xffd7a0, x === 0 ? 320 : 230, 70, 0.6, 0.9, 2);
+    const sp = new THREE.SpotLight(0xffd7a0, x === 0 ? 170 : 120, 70, 0.6, 0.9, 2);
     sp.position.set(x, 0.3, x === 0 ? 13 : 10); sp.target.position.set(x, x === 0 ? 14 : 11, 0);
     outside.add(sp, sp.target);
   }
@@ -671,8 +671,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   Q.plane(M.ceil, 22, 44.4, -21.2, 7.4, -20, Math.PI / 2);
   Q.plane(M.ceil, 22, 44.4, 21.2, 7.4, -20, Math.PI / 2);
   Q.plane(M.ceil, 20.4, 24, 0, 7.4, -30, Math.PI / 2);
-  for (const x of [-25, -15, 15, 25]) Q.box(M.strip, 0.22, 0.04, 40, x, 7.36, -21);
-  for (const z of [-24, -30, -36]) Q.box(M.strip, 18, 0.04, 0.22, 0, 7.36, z);
+  for (const x of [15, 25]) Q.box(M.strip, 0.22, 0.04, 22, x, 7.36, -31);   // pracownia AI (reszta sufitów: moduł interior)
   // atrium do góry + świetlik
   Q.box(M.wall, 20.4, 7.8, 0.3, 0, 11.3, -18.15);
   for (const s of [-1, 1]) {   // szklane ściany galerii piętra
@@ -683,9 +682,6 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   Q.box(M.wall, 20.4, 7.8, 0.3, 0, 11.3, -0.85);
   Q.box(M.gold, 20.2, 0.05, 0.05, 0, 7.45, -17.95);
   for (const s of [-1, 1]) Q.box(M.gold, 0.05, 0.05, 17, s * 9.95, 7.45, -9.5);
-  Q.plane(M.glow, 20, 17, 0, 15.2, -9.5, Math.PI / 2);
-  for (let x = -10; x <= 10; x += 2.5) Q.box(M.gold, 0.06, 0.08, 17.2, x, 15.1, -9.5);
-  for (let z = -18; z <= -1; z += 2.125) Q.box(M.gold, 20.2, 0.08, 0.06, 0, 15.1, z);
 
   // ściany szklane z ramami
   const glassWall = (x1, z1, x2, z2, gaps = [], h = 7.4) => {
@@ -753,22 +749,13 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   // --- pracownia AI ---
   Q.plane(M.labFloor, 27.9, 22, 17.95, 0.012, -31, -Math.PI / 2);
   Q.cyl(M.stone, 1.3, 1.5, 0.7, 18, 0.35, -31, 40);
-  for (const [x, z, r] of [[7.5, -36.5, 0], [7.5, -26, 0], [29, -36.5, Math.PI], [29, -26, Math.PI]]) {
-    Q.box(M.stone, 1.2, 0.07, 2.6, x, 0.76, z);
-    Q.box(M.stone, 1.1, 0.74, 0.08, x, 0.37, z - 1.2); Q.box(M.stone, 1.1, 0.74, 0.08, x, 0.37, z + 1.2);
-    const mx = x + (r ? -0.35 : 0.35);
-    Q.box(M.navy, 0.05, 0.62, 1.1, mx, 1.15, z); Q.plane(M.screenOn, 1.0, 0.54, mx + (r ? -0.03 : 0.03), 1.15, z, 0, r ? -Math.PI / 2 : Math.PI / 2);
-  }
+
 
   // --- sala zespołu ---
   Q.box(M.wood, 7.6, 0.07, 2.4, 21.2, 0.76, -8.5);
   for (const dx of [-3.3, 3.3]) Q.box(M.gold, 0.08, 0.72, 1.6, 21.2 + dx, 0.37, -8.5);
   Q.box(M.navy, 0.1, 3, 5.4, 31.75, 2.6, -8.5);
 
-  // --- recepcja ---
-  Q.box(M.stone, 0.8, 1.1, 4.2, 8.3, 0.55, -4.5);
-  Q.box(M.gold, 0.9, 0.05, 4.3, 8.3, 1.13, -4.5);
-  Q.box(M.navy, 0.2, 3.8, 5.4, 9.75, 1.9, -4.5);
 
   // --- atrium ---
   Q.cyl(M.stone, 1.25, 1.35, 0.9, 0, 0.45, -10, 48);
@@ -847,15 +834,6 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const confScreen = new THREE.Mesh(new THREE.PlaneGeometry(10, 4.75), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
   confScreen.position.set(-18, 3.9, -41.84); inside.add(confScreen);
 
-  const brandTex = canvasTex(1200, 840, (g, w, h) => {
-    g.fillStyle = '#0b305a'; g.fillRect(0, 0, w, h);
-    drawScales(g, w / 2, 260, 200, '#d6a84e');
-    g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '500 70px "Playfair Display", Georgia, serif';
-    g.fillText('Centrum Prawa', w / 2, 520); g.fillText('Nowych Technologii', w / 2, 600);
-    g.fillStyle = '#d6a84e'; g.font = '600 28px Inter, sans-serif'; g.fillText('WYDZIAŁ PRAWA I ADMINISTRACJI  ·  UW', w / 2, 690);
-  });
-  const brand = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.22), new THREE.MeshStandardMaterial({ map: brandTex, roughness: 0.6, emissive: 0xffffff, emissiveMap: brandTex, emissiveIntensity: 0.25 }));
-  brand.position.set(9.63, 2.1, -4.5); brand.rotation.y = -Math.PI / 2; inside.add(brand);
 
   const teamTex = canvasTex(1200, 660, (g, w, h) => {
     g.fillStyle = '#0b305a'; g.fillRect(0, 0, w, h);
@@ -1039,12 +1017,14 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   // kącik rozmów: sofa, fotele, stolik, lampa stojąca
   { const lp = new Parts();
     lp.plane(M.rug, 4.8, 3.9, -20.2, 0.011, -5.7, -Math.PI / 2);
-    lp.box(leather, 2.3, 0.42, 0.9, -20.2, 0.21, -4.55); lp.box(leather, 2.3, 0.5, 0.22, -20.2, 0.67, -4.12); for (const dx of [-1.2, 1.2]) lp.box(leather, 0.22, 0.6, 0.9, -20.2 + dx, 0.3, -4.55);
-    lp.cyl(walnut, 0.5, 0.5, 0.05, -20.2, 0.44, -6.3, 28); lp.cyl(M.gold, 0.04, 0.05, 0.42, -20.2, 0.21, -6.3, 8);
     lp.cyl(M.gold, 0.015, 0.02, 1.6, -22.0, 0.8, -4.3, 8); lp.cyl(M.gold, 0.18, 0.18, 0.02, -22.0, 0.01, -4.3, 16);
     lp.build(inside);
     const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.3, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xf4ead4, emissive: 0xffd9a0, emissiveIntensity: 0.6, side: THREE.DoubleSide })); fl.position.set(-22.0, 1.68, -4.3); inside.add(fl);
-    for (const [x, ry] of [[-22.0, Math.PI / 2], [-18.4, -Math.PI / 2]]) { const a = new THREE.Group(); a.position.set(x, 0, -6.3); a.rotation.y = ry; inside.add(a); const ap = new Parts(); ap.box(leather, 0.82, 0.42, 0.8, 0, 0.21, 0); ap.box(leather, 0.82, 0.55, 0.18, 0, 0.7, -0.33); ap.box(leather, 0.14, 0.58, 0.8, -0.41, 0.29, 0); ap.box(leather, 0.14, 0.58, 0.8, 0.41, 0.29, 0); ap.build(a); blob(inside, x, -6.3, 0.6); }
+    const W = e => console.warn('model CC0:', e);
+    place(inside, 'sofa_02', { x: -20.2, z: -4.45, s: 1.15, center: true, shadow: !mobile }).catch(W);
+    place(inside, 'coffee_table_round_01', { x: -20.2, z: -6.3, s: 0.96, center: true, shadow: !mobile }).catch(W);
+    place(inside, 'modern_arm_chair_01', { x: -22.0, z: -6.3, ry: Math.PI / 2, center: true, shadow: !mobile }).catch(W);
+    place(inside, 'modern_arm_chair_01', { x: -18.4, z: -6.3, ry: -Math.PI / 2, center: true, shadow: !mobile }).catch(W);
     blob(inside, -20.2, -4.55, 1.3); blob(inside, -20.2, -6.3, 0.6);
     seated.push(sit(-18.4, -6.3, -Math.PI / 2, randomLook(RI, { bag: null }), -0.05)); seated.push(sit(-20.6, -4.55, Math.PI, null, -0.05));
     thing(CUP, -20.0, 0.47, -6.2); thing(CUP, -20.4, 0.47, -6.45);
@@ -1087,7 +1067,6 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const speaker = stand(-22.1, -38.9, 0.3, randomLook(RI, { shirt: 0xf1ece2, pants: 0x1f2430, suit: 0x0b305a, bag: null })); speaker.root.position.y = 0.45;
 
   // pracownia: stanowiska
-  for (const [x, z, r] of [[6.7, -36.5, Math.PI / 2], [6.7, -26, Math.PI / 2], [29.8, -36.5, -Math.PI / 2], [29.8, -26, -Math.PI / 2]]) { addChair(x, z, r); seated.push(sit(x, z, r)); }
   const labStand = [stand(12.6, -34.5, 2.4), stand(25.5, -39.2, -0.6)];
   // szafy serwerowe z migającymi diodami
   const rackMat = new THREE.MeshStandardMaterial({ color: 0x14243a, roughness: 0.45, metalness: 0.45 });
@@ -1147,7 +1126,6 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   place(inside, 'modern_arm_chair_01', { x: 25.75, z: -4.45, ry: Math.PI / 2, center: true, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
   place(inside, 'modern_arm_chair_01', { x: 29.45, z: -4.45, ry: -Math.PI / 2, center: true, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
   place(inside, 'brass_vase_01', { x: 24.6, y: 0.8, z: -14.5, s: 0.7, shadow: !mobile }).catch(e => console.warn('model CC0:', e));
-  place(inside, 'wall_clock', { x: 9.6, y: 4.7, z: -4.5, ry: -Math.PI / 2, s: 1.6, raw: true, shadow: false }).catch(e => console.warn('model CC0:', e));
   // komoda z książkami przy tylnej ścianie i ekspres do kawy
   Q3.box(M.wood, 7, 0.8, 0.45, 22.2, 0.4, -14.5);
   const RC = rng(29);
@@ -1187,8 +1165,6 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   thing(CUP, 27.4, 0.45, -4.4); thing(LAPTOP, 27.8, 0.45, -4.55, Math.PI);
   const teamPresenter = stand(30.3, -8.5, -Math.PI / 2, randomLook(RI, { bag: null, shirt: 0xf1ece2, suit: 0x0b305a }));
 
-  // recepcja
-  const reception = [stand(9.25, -4.5, -Math.PI / 2, randomLook(RI, { bag: null, shirt: 0x0b305a })), stand(7.3, -3.7, Math.PI / 2, randomLook(RI, { bag: 0x9a4f6e }))];
 
   // atrium: stoliki z pracującymi studentami (poza trasami spacerów)
   const TABLE = furnitureGeo('roundTable'), STOOL = furnitureGeo('stool');
@@ -1224,27 +1200,12 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   // rośliny w salach i holu
   for (const [k, x, z, sc] of [['tree', -8, -2.8, 1], ['tree', -8, -16.4, 1], ['tree', 8, -16.4, 1],
-    ['leafy', -13.2, -14, 1], ['leafy', -13.2, -3, 1], ['tree', -30.8, -2.8, 1.0], ['leafy', -23.6, -14.4, 0.8], ['grass', -15.6, -14.4, 0.8],
+    ['leafy', -13.2, -14, 1], ['leafy', -13.2, -3, 1], ['tree', -30.8, -2.8, 1.0], ['leafy', -23.6, -14.4, 0.8],
     ['leafy', 13.2, -14, 1], ['leafy', 30.8, -3.0, 1], ['tree', 30.8, -14.2, 0.9],
     ['tree', -27.8, -40.8, 1], ['tree', -8.2, -40.8, 1], ['leafy', -30.8, -21.2, 1.1],
-    ['leafy', 5.0, -40.8, 1.1], ['tree', 30.8, -40.8, 1], ['leafy', 30.8, -21.2, 1.1], ['grass', 18, -41.4, 1.2],
-    ['leafy', 9.3, -1.0, 0.9], ['leafy', 6.3, -19.5, 0.8], ['grass', 3.6, -19.4, 0.8]]) addPlantIn(k, x, z, sc);
+    ['leafy', 5.0, -40.8, 1.1], ['tree', 30.8, -40.8, 1], ['leafy', 30.8, -21.2, 1.1],
+    ['leafy', 9.3, -1.0, 0.9], ['leafy', 6.3, -19.5, 0.8]]) addPlantIn(k, x, z, sc);
   for (const x of [-26.2, -21.6, -17, -12.4, -7.8, 7.8, 12.4, 17, 21.6, 26.2]) addPlantIn('leafy', x, -0.55, 0.75);
-  if (!mobile || true) {
-    for (const sg of [-1, 1]) for (const z of [-3, -5.6, -8.2, -10.8, -13.4, -16]) addPlantIn('hanging', sg * 9.7, z, 1.1, 7.25);
-    for (const x of [-7.5, -5, -2.5, 2.5, 5, 7.5]) addPlantIn('hanging', x, -17.7, 1.1, 7.25);
-  }
-  // zielona ściana nad atrium
-  const nLeaf = mobile ? 600 : 1500, leafGeo = new THREE.IcosahedronGeometry(0.17, 0);
-  const wallGreen = new THREE.InstancedMesh(leafGeo, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), nLeaf);
-  const GW = [0x4f7a4a, 0x5f8f55, 0x3f6b45, 0x77a065, 0x2f5a3a, 0x6c9a5b, 0x87ad6e], cc = new THREE.Color();
-  for (let i = 0; i < nLeaf; i++) {
-    dummy.position.set(-9.7 + RI() * 19.4, 7.7 + RI() * 6.9, -17.93 + RI() * 0.22);
-    dummy.rotation.set(RI() * 3, RI() * 3, RI() * 3); dummy.scale.setScalar(0.7 + RI() * 0.8); dummy.updateMatrix();
-    wallGreen.setMatrixAt(i, dummy.matrix);
-    wallGreen.setColorAt(i, cc.setHex(RI() < 0.04 ? 0xf2e6a0 : GW[Math.floor(RI() * GW.length)]));
-  }
-  inside.add(wallGreen);
 
   // rozmawiające pary (poza trasami spacerów)
   const talkers = [];
@@ -1273,7 +1234,6 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     U.box(M.wall, 21.9, HW, 0.4, cx, MIDY, 0.2);
     U.box(M.wall, 21.9, HW, 0.3, cx, MIDY, -18.45);
     for (let i = 0; i < 6; i++) { const x = s * (12.9 + i * 3.3); U.plane(M.nightWin, 1.7, 3.6, x, 10.9, -0.01, 0, Math.PI); U.box(M.trim, 2.0, 0.12, 0.22, x, 12.76, -0.09); U.box(M.trim, 2.1, 0.1, 0.32, x, 9.06, -0.13); U.box(M.trim, 0.1, 3.6, 0.16, x - 0.9, 10.9, -0.06); U.box(M.trim, 0.1, 3.6, 0.16, x + 0.9, 10.9, -0.06); }
-    for (const dx of [-5.2, 5.2]) U.box(M.strip, 0.2, 0.04, 15, cx + dx, C2 - 0.03, -9.2);
     U.box(M.woodDark, 21.6, 0.14, 0.05, cx, FL + 0.07, -0.02); U.box(M.woodDark, 0.05, 0.14, 18.4, s * 31.98, FL + 0.07, -9.2);
   }
 
@@ -1412,8 +1372,21 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     for (const tz of libTables) place(inside, 'book_encyclopedia_set_01', { x: -21.9, y: FL + 0.8, z: tz - 0.35, ry: 0.15, s: 0.9, shadow: false }).catch(warn);
     for (const tx of [RX - 5.0, RX + 5.0]) place(inside, 'binder_notebook', { x: tx - 0.4, y: FL + 0.8, z: -10.75, ry: Math.PI, center: true, shadow: false }).catch(warn);
     place(inside, 'ClassicConsole_01', { x: 10.95, y: FL, z: -6.0, ry: Math.PI / 2, s: 1.0, shadow: !mobile }).catch(warn);
-    place(inside, 'potted_plant_02', { x: 11.3, y: FL, z: -17.3, ry: 2, s: 1.5, shadow: !mobile }).catch(warn);
+    place(inside, 'potted_plant_02', { x: 11.0, y: FL, z: -11.6, ry: 2, s: 1.5, shadow: !mobile }).catch(warn);
   }
+
+  /* --------- moduły pomieszczeń (js/rooms/*.js): każdy eksportuje build(ctx) --------- */
+  const modTicks = [];
+  const ctx = {
+    THREE, scene, camera, renderer, inside, outside, mobile, M, Parts, worldUV, mergeGeometries, rng, RI,
+    place, instances, glowBulbs, pbrTex, TL, TB, canvasTex, drawScales, blob,
+    sit, stand, thing, seated, addChair, addPlantIn, tintGeo, PERSON_MAT, PLANT_MAT, makePerson, bakePerson, randomLook, plantGeo, furnitureGeo,
+    LAPTOP, CUP, walnut, leather, greenLeather, marble, animate, crowdIn, walk, makePath,
+    onTick: f => modTicks.push(f),
+  };
+  const ROOM_MODULES = ['facade', 'interior', 'lab', 'reception', 'greenery', 'plaza'];
+  await Promise.all(ROOM_MODULES.map(n => import(`./rooms/${n}.js?v=${window.CPNT_V || 1}`)
+    .then(m => m.build(ctx)).catch(e => console.warn('moduł', n, e))));
 
   // światła wnętrza
   inside.add(new THREE.HemisphereLight(0xfffaf0, 0xcfc4b0, 1.05));
@@ -1426,6 +1399,8 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   /* --------- Post-processing --------- */
   let composer = null, bloom = null, ao = null, qT = 0, qN = 0;
+  // AO tylko we wnętrzach; w Safari wyłączone (na płaskim terenie daje błędne piksele)
+  let aoWanted = !/[?&]ao=0/.test(location.search) && !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
   if (!mobile) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
@@ -1435,10 +1410,10 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     ao.blendIntensity = 0.85; composer.addPass(ao);
     // Safari: pojedyncze piksele NaN/Inf (np. z bardzo jasnych żarówek) rozmazują się w poświacie w czarne pasy — czyścimy je przed bloomem
     composer.addPass(new ShaderPass({
-      uniforms: { tDiffuse: { value: null } },
+      uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / 1440, 1 / 900) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); bool bad = !(c.r == c.r) || !(c.g == c.g) || !(c.b == c.b) || !(c.a == c.a) || c.r > 6e4 || c.g > 6e4 || c.b > 6e4; if (bad) c = vec4(0.0, 0.0, 0.0, 1.0); gl_FragColor = vec4(clamp(c.rgb, 0.0, 40.0), c.a); }',
-    })); if (/[?&]ao=0/.test(location.search)) ao.enabled = false;
+      fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 px; varying vec2 vUv; bool ok(vec4 c){ return c.r == c.r && c.g == c.g && c.b == c.b && abs(c.r) < 6e4 && abs(c.g) < 6e4 && abs(c.b) < 6e4; } void main(){ vec4 c = texture2D(tDiffuse, vUv); if (!ok(c)) { vec4 s = vec4(0.0); float n = 0.0; for (int i = 0; i < 4; i++) { vec2 d = i == 0 ? vec2(2.0, 0.0) : i == 1 ? vec2(-2.0, 0.0) : i == 2 ? vec2(0.0, 2.0) : vec2(0.0, -2.0); vec4 q = texture2D(tDiffuse, vUv + d * px); if (ok(q)) { s += q; n += 1.0; } } c = n > 0.0 ? s / n : vec4(0.0, 0.0, 0.0, 1.0); } gl_FragColor = vec4(clamp(c.rgb, 0.0, 40.0), 1.0); }',
+    })); ao.enabled = aoWanted;
     bloom = new UnrealBloomPass(new THREE.Vector2(1024, 1024), 0.6, 0.55, 0.85);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
@@ -1464,7 +1439,8 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     scene.environment = v ? envIn : (envOut || envIn);
     scene.environmentIntensity = v ? 0.55 : (envOut ? 0.6 : 0.25);
     renderer.toneMappingExposure = v ? 0.88 : 1.05;
-    if (bloom) { bloom.strength = v ? 0.2 : 0.42; bloom.threshold = v ? 1.25 : 0.92; }
+    if (ao) ao.enabled = v && aoWanted;
+    if (bloom) { bloom.strength = v ? 0.2 : 0.3; bloom.threshold = v ? 1.25 : 1.05; }
     onState && onState({ inside: v });
   }
 
@@ -1500,6 +1476,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     banners.forEach((b, i) => { b.rotation.x = Math.sin(t * 0.7 + i * 1.7) * 0.012; b.rotation.z = Math.sin(t * 0.45 + i) * 0.004; });
 
     if (!still) {
+      for (const f of modTicks) { try { f(t, dt, { inside: inside.visible, outside: outside.visible }); } catch (e) { /* pojedynczy moduł nie zatrzymuje sceny */ } }
       if (outside.visible) { crowdOut.forEach(w => walk(w, dt)); talkOut.forEach((q, i) => (i % 3 === 0 ? q.talk(t, i) : q.stand())); }
       if (inside.visible) {
         beam.rotation.z = Math.sin(t * 0.6) * 0.07; pans.forEach(p => { p.rotation.z = -beam.rotation.z; });
@@ -1526,7 +1503,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
         labStand.forEach((q, i) => q.talk(t, i + 3)); teamPresenter.present(t + 2); gabAssistant.talk(t, 31); globeRef.rotation.y = t * 0.15;
         holoPeople.forEach((q, i) => (i === 1 ? q.talk(t, 20) : (q.stand(), q.body.rotation.y = Math.sin(t * 0.8 + i) * 0.12)));
         holoObj.rotation.y = t * 0.8; holoObj.rotation.x = t * 0.3; holoRing.rotation.z = -t * 0.6; holoRing.position.y = 1.55 + Math.sin(t * 1.6) * 0.06;
-        for (let k = 0; k < 6; k++) leds.setColorAt(Math.floor(Math.random() * ledN), ledCol[Math.floor(Math.random() * 4)]); leds.instanceColor.needsUpdate = true; reception.forEach((q, i) => (i ? q.talk(t, 7) : q.stand()));
+        for (let k = 0; k < 6; k++) leds.setColorAt(Math.floor(Math.random() * ledN), ledCol[Math.floor(Math.random() * 4)]); leds.instanceColor.needsUpdate = true;
         const si = Math.floor(t / 6.5) % slides.length; if (confScreen.material.map !== slides[si]) { confScreen.material.map = slides[si]; confScreen.material.needsUpdate = true; }
       }
     }
@@ -1544,7 +1521,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     composer ? composer.render() : renderer.render(scene, camera);
     // automatyczna jakość: gdy przez 3 s średnio < 40 kl./s, wyłączamy AO, a potem obniżamy rozdzielczość
     if (ao && !still && t > 6) { qT += dt; qN++; if (qT > 3) { const fps = qN / qT; qT = 0; qN = 0;
-      if (fps < 40 && ao.enabled) ao.enabled = false;
+      if (fps < 40 && ao.enabled) aoWanted = ao.enabled = false;
       else if (fps < 34 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); renderer.setSize(W, Hh, false); composer.setSize(W, Hh); } } }
   }
 

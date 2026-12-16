@@ -369,3 +369,12 @@ html{overflow-x:clip}
 .m-back{background:none;border:0;padding:0 0 12px;font:inherit;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);cursor:pointer}
 .m-back:hover{text-decoration:underline}
 .courses > a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+
+/* publikacje: bez podkreśleń w tekście, link jako mały przycisk */
+.pubs a.pub-link,.pubs a.pub-link b,.pubs a.pub-link span{text-decoration:none!important;color:inherit}
+.pubs a.pub-link b{color:var(--navy)}
+.pubs a.pub-link span:not(.card-go){color:var(--muted)}
+.pubs a.pub-link:hover b{text-decoration:none}
+.pubs a.pub-link .card-go{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border:1.5px solid var(--gold-2);border-radius:999px;color:#7a4d00!important;background:var(--gold-soft);font-size:.66rem;transition:background .2s,color .2s}
+.pubs a.pub-link:hover .card-go,.pubs a.pub-link:focus-visible .card-go{background:var(--gold-2);color:#fff!important}
+.pubs a.pub-link span:not(.card-go){display:block;margin-top:2px}

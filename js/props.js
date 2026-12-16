@@ -13,7 +13,12 @@ function get(slug) {
 
 // Ustawia model. Domyślnie podstawa na wysokości y (albo górna krawędź na `top` dla lamp wiszących).
 // hide: wyrażenie dla nazw węzłów do usunięcia, center: wyśrodkuj w x/z, raw: użyj punktu zaczepienia modelu, fix(o): poprawki materiałów.
+// Na telefonach wczytujemy tylko modele potrzebne do sensu sceny (reszta to dekoracje, oszczędzamy transfer).
+let lite = null;
+export function setLite(allowed) { lite = new Set(allowed); }
+
 export async function place(parent, slug, { x, y = 0, z, ry = 0, s = 1, top = null, shadow = true, hide = null, center = false, raw = false, fix = null }) {
+  if (lite && !lite.has(slug)) return new Promise(() => {});
   const o = (await get(slug)).clone(true);
   if (hide) { const rm = []; o.traverse(c => { if (c !== o && hide.test(c.name)) rm.push(c); }); rm.forEach(c => c.parent && c.parent.remove(c)); }
   const g = new THREE.Group(); g.add(o);

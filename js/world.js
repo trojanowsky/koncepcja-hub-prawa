@@ -1,6 +1,6 @@
 // Makieta 3D: klasycystyczna fasada (prawo) i nowoczesne wnętrze (technologia).
 import * as THREE from 'three';
-import { place, glowBulbs } from './props.js?v=2';
+import { place, glowBulbs, setLite } from './props.js?v=3';
 import { loadCrowd, animate } from './crowd.js?v=1';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -172,6 +172,7 @@ function walk(w, dt) {
 /* ======================================================================= */
 export async function createWorld(canvas, { mobile = false, onHotspots, onState } = {}) {
   loadCrowd(mobile);
+  if (mobile) setLite(['street_lamp_01', 'GreenChair_01', 'WoodenChair_01']);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

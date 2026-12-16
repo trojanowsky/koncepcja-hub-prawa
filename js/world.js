@@ -18,7 +18,7 @@ export const KEYS = [
   { id: 'o-nas',      pos: [-17, 4.2, 21],   tgt: [2, 8, 0] },
   { via: true,        pos: [0, 2.8, 8.5],    tgt: [0, 2.7, 0] },
   { id: 'hol',        pos: [0, 3.3, -2.6],   tgt: [1.3, 3.2, -11], m: { pos: [0, 3.5, -1.9], tgt: [0, 3.0, -11] } },
-  { id: 'gabinet',    pos: [-10, 2.9, -5.6], tgt: [-20.5, 1.5, -9.2] },
+  { id: 'gabinet',    pos: [-13.4, 3.5, -3.4], tgt: [-23.8, 1.3, -10.4], m: { pos: [-11.0, 4.2, -6.5], tgt: [-25.5, 1.2, -10.0] } },
   { via: true,        pos: [-10, 3.2, -14],  tgt: [-15, 2.6, -28] },
   { id: 'wydarzenia', pos: [-10, 3.7, -22.6], tgt: [-17, 2.6, -36] },
   { via: true,        pos: [0, 3.4, -17.5],  tgt: [9, 2.9, -27] },
@@ -36,7 +36,7 @@ export const HOTSPOTS = [
   { id: 'drzwi',     key: 0.5, pos: [0, 3.0, 1.8],      label: 'Wejdź do środka',          inside: false },
   { id: 'studenci',  key: 3,   pos: [5.0, 2.75, -19.2],   label: 'Dla studentów',            inside: true },
   { id: 'publikacje', key: 4,  pos: [-31.2, 3.4, -11.6], label: 'Publikacje i ekspertyzy',  inside: true },
-  { id: 'bosiacki',  key: 4,   pos: [-21.6, 1.85, -9],  label: 'Prof. Adam Bosiacki',      inside: true },
+  { id: 'bosiacki',  key: 4,   pos: [-28.35, 1.95, -9],  label: 'Prof. Adam Bosiacki',      inside: true },
   { id: 'kalendarz', key: 6,   pos: [-22.4, 6.0, -41.6],  label: 'Kalendarz wydarzeń',       inside: true },
   { id: 'szkolenia', key: 6,   pos: [-23, 1.9, -38.6],  label: 'Oferta szkoleń',           inside: true },
   { id: 'asystent',  key: 8,   pos: [18, 4.5, -31],     label: 'Asystent AI Act',          inside: true },
@@ -436,11 +436,19 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   glassWall(12, -2, 31.9, -2);
 
   // --- gabinet kierownika ---
-  Q.plane(M.rug, 4.4, 5.4, -20.5, 0.01, -9, -Math.PI / 2);
-  Q.box(M.wood, 1.5, 0.07, 3.1, -20.5, 0.78, -9);
-  for (const [dx, dz] of [[-0.65, -1.45], [0.65, -1.45], [-0.65, 1.45], [0.65, 1.45]]) Q.cyl(M.gold, 0.025, 0.025, 0.75, -20.5 + dx, 0.38, -9 + dz, 6);
-  Q.box(M.navy, 0.5, 0.03, 0.36, -20.6, 0.83, -9.6); Q.box(M.screenOn, 0.03, 0.3, 0.46, -20.82, 0.98, -9.6);
-  Q.cyl(M.gold, 0.012, 0.012, 0.42, -20.2, 1.02, -8.1, 6); Q.cyl(M.gold, 0.12, 0.05, 0.12, -20.2, 1.24, -8.1, 12);
+  // biurko gabinetowe z szafkami, wstawką ze skóry i złotym obrzeżem
+  const walnut = new THREE.MeshStandardMaterial({ color: 0x5b3d27, roughness: 0.42 });
+  const greenLeather = new THREE.MeshStandardMaterial({ color: 0x2f4a3a, roughness: 0.55 });
+  Q.plane(M.rug, 5.2, 6.2, -27.0, 0.01, -9, -Math.PI / 2);
+  Q.box(walnut, 1.15, 0.07, 2.5, -27.2, 0.78, -9);
+  Q.box(greenLeather, 0.8, 0.008, 1.7, -27.25, 0.818, -9);
+  Q.box(M.gold, 1.17, 0.02, 0.02, -27.2, 0.815, -10.25); Q.box(M.gold, 1.17, 0.02, 0.02, -27.2, 0.815, -7.75); Q.box(M.gold, 0.02, 0.02, 2.52, -26.62, 0.815, -9);
+  for (const dz of [-0.92, 0.92]) { Q.box(walnut, 1.05, 0.74, 0.62, -27.2, 0.37, -9 + dz); for (const dy of [0.2, 0.45, 0.66]) Q.box(M.gold, 0.02, 0.02, 0.14, -26.66, dy, -9 + dz); }
+  Q.box(walnut, 0.05, 0.62, 1.3, -26.72, 0.45, -9);
+  // biblioteczna drabinka i zwieńczenie regałów
+  Q.box(M.gold, 0.5, 0.08, 10.2, -31.45, 4.63, -8.5);
+  for (const dz of [-0.24, 0.24]) Q.box(M.woodDark, 0.05, 3.6, 0.05, -30.95, 1.8, -12.4 + dz);
+  for (let y = 0.3; y < 3.5; y += 0.32) Q.box(M.gold, 0.04, 0.03, 0.5, -30.95, y, -12.4);
   Q.box(M.woodDark, 0.5, 4.6, 10, -31.5, 2.3, -8.5);
   const RB = rng(3);
   for (let sy = 0; sy < 5; sy++) {
@@ -631,11 +639,84 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   const thing = (geo, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, PERSON_MAT); m.position.set(x, y, z); m.rotation.y = ry; inside.add(m); return m; };
   const seated = [];
 
-  // gabinet: kierownik i gość
-  addChair(-21.6, -9, Math.PI / 2); seated.push(sit(-21.6, -9, Math.PI / 2, randomLook(RI, { hair: 0xb9b6b0, shirt: 0x0b305a, pants: 0x1f2430, suit: 0x8a1f2b, bag: null, long: false, sleeves: true })));
-  addChair(-19.1, -8.2, -Math.PI / 2); addChair(-19.1, -9.8, -Math.PI / 2);
-  seated.push(sit(-19.1, -8.2, -Math.PI / 2, randomLook(RI, { bag: null })));
-  thing(CUP, -20.1, 0.815, -8.4); thing(CUP, -20.8, 0.815, -10.1);
+  // gabinet: fotel kierownika, profesor, goście, biblioteka, kącik rozmów
+  const leather = new THREE.MeshStandardMaterial({ color: 0x4a2a1c, roughness: 0.4 });
+  const marble = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.28 });
+  {
+    const ch = new THREE.Group(); ch.position.set(-28.35, 0, -9); ch.rotation.y = Math.PI / 2; inside.add(ch);
+    const cp = new Parts();
+    cp.box(leather, 0.64, 0.13, 0.6, 0, 0.5, 0); cp.box(leather, 0.66, 0.95, 0.14, 0, 1.02, -0.3); cp.box(leather, 0.58, 0.18, 0.16, 0, 1.55, -0.32);
+    for (const sx of [-0.36, 0.36]) { cp.box(leather, 0.1, 0.22, 0.56, sx, 0.66, 0); cp.box(M.gold, 0.04, 0.2, 0.04, sx, 0.47, 0.18); }
+    cp.cyl(M.gold, 0.05, 0.05, 0.36, 0, 0.27, 0, 10);
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; cp.box(M.gold, 0.06, 0.04, 0.34, Math.sin(a) * 0.17, 0.06, Math.cos(a) * 0.17, a); }
+    cp.build(ch); blob(inside, -28.35, -9, 0.6);
+  }
+  seated.push(sit(-28.32, -9, Math.PI / 2, randomLook(RI, { hair: 0xb9b6b0, shirt: 0x0b305a, pants: 0x1f2430, suit: 0x8a1f2b, bag: null, long: false, sleeves: true }), 0.05));
+  addChair(-25.85, -9.6, -Math.PI / 2); addChair(-25.85, -8.4, -Math.PI / 2);
+  seated.push(sit(-25.85, -8.4, -Math.PI / 2, randomLook(RI, { bag: null })));
+  const gabAssistant = stand(-25.6, -11.4, -2.2, randomLook(RI, { bag: null, shirt: 0xf1ece2, suit: 0x0b305a }));
+  // na biurku: lampka bankierska, książki, dokumenty, przybornik, wizytownik, laptop, kubki
+  const deskSet = [];
+  const dg = (g, x, y, z, hex, ry = 0) => { g.rotateY(ry); g.translate(x, y, z); deskSet.push(tintGeo(g, hex)); };
+  dg(new THREE.CylinderGeometry(0.08, 0.1, 0.03, 16), -27.55, 0.835, -10.0, 0xd6a84e); dg(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 8), -27.55, 0.99, -10.0, 0xd6a84e);
+  const shade = new THREE.CylinderGeometry(0.11, 0.11, 0.3, 16, 1, false, 0, Math.PI); shade.rotateZ(Math.PI / 2); dg(shade, -27.5, 1.15, -10.0, 0x1f5a3a, Math.PI / 2);
+  [[0x0b305a, 0.06], [0x8a1f2b, 0.05], [0xd9cfbf, 0.055], [0x2f4a3a, 0.045]].forEach(([c, h], i) => dg(new THREE.BoxGeometry(0.24, h, 0.34), -27.0, 0.82 + 0.03 + i * 0.055, -7.95, c, (i % 2 ? 0.1 : -0.08)));
+  dg(new THREE.BoxGeometry(0.34, 0.02, 0.48), -27.3, 0.83, -8.55, 0xfaf7f0, 0.08); dg(new THREE.BoxGeometry(0.005, 0.022, 0.46), -27.3, 0.835, -8.55, 0x8a6b4a, 0.08);
+  for (let k = 0; k < 3; k++) dg(new THREE.BoxGeometry(0.22, 0.003, 0.3), -26.95, 0.825 + k * 0.004, -9.55, 0xffffff, 0.05 * k);
+  dg(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 12), -26.85, 0.87, -10.15, 0x2b2f36);
+  for (let k = 0; k < 3; k++) dg(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 5), -26.85 + (k - 1) * 0.012, 0.94, -10.15, [0xd6a84e, 0x0b305a, 0x111111][k]);
+  dg(new THREE.BoxGeometry(0.04, 0.07, 0.34), -26.7, 0.855, -9.0, 0x0b305a); dg(new THREE.BoxGeometry(0.045, 0.012, 0.35), -26.69, 0.895, -9.0, 0xd6a84e);
+  inside.add(new THREE.Mesh(mergeGeometries(deskSet), PERSON_MAT));
+  thing(LAPTOP, -27.55, 0.82, -9.3, -Math.PI / 2); thing(CUP, -27.0, 0.82, -10.05); thing(CUP, -26.85, 0.82, -8.2);
+  const deskLamp = new THREE.PointLight(0xffd59a, 6, 4, 2); deskLamp.position.set(-27.5, 1.05, -10.0); inside.add(deskLamp);
+  // mosiężna lampa wisząca nad biurkiem
+  { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 4.4, 5), M.gold); c.position.set(-27.2, 5.2, -9); inside.add(c);
+    const sh = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.34, 28, 1, true), goldDS); sh.position.set(-27.2, 2.85, -9); inside.add(sh);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.9, 1.4), toneMapped: false })); b.position.set(-27.2, 2.72, -9); inside.add(b);
+    const pl = new THREE.PointLight(0xffd9a0, 14, 7, 2); pl.position.set(-27.2, 2.5, -9); inside.add(pl); }
+  // flagi Polski i UE
+  const euTex = canvasTex(300, 200, (g, w, h) => { g.fillStyle = '#003399'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffcc00'; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; const x = w / 2 + Math.cos(a) * 62, y = h / 2 + Math.sin(a) * 62; g.beginPath(); for (let q = 0; q < 10; q++) { const r = q % 2 ? 4 : 10, b = -Math.PI / 2 + q * Math.PI / 5; g.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r); } g.fill(); } });
+  const plTex = canvasTex(300, 200, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#dc143c'; g.fillRect(0, h / 2, w, h / 2); });
+  [[-30.95, -14.35, plTex], [-30.25, -14.55, euTex]].forEach(([x, z, tex], i) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 2.7, 8), M.gold); pole.position.set(x, 1.35, z); inside.add(pole);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M.gold); tip.position.set(x, 2.74, z); inside.add(tip);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.06, 16), M.gold); base.position.set(x, 0.03, z); inside.add(base);
+    const fg = new THREE.PlaneGeometry(0.9, 0.6, 10, 1); const pos = fg.attributes.position; for (let k = 0; k < pos.count; k++) pos.setZ(k, Math.sin(pos.getX(k) * 9 + i) * 0.035); fg.computeVertexNormals();
+    const flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 }));
+    flag.position.set(x + 0.46, 2.38, z + 0.02); flag.rotation.set(0, i ? 0.35 : 0.55, 0); inside.add(flag);
+  });
+  // globus na stojaku
+  { const gl = new THREE.Group(); gl.position.set(-24.6, 0, -13.7); inside.add(gl);
+    const gt = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#2c5674'; g.fillRect(0, 0, w, h); g.fillStyle = '#d2bc86'; for (let k = 0; k < 26; k++) { g.beginPath(); g.ellipse(Math.random() * w, 40 + Math.random() * 170, 14 + Math.random() * 40, 8 + Math.random() * 26, Math.random() * 3, 0, 6.3); g.fill(); } g.strokeStyle = 'rgba(255,255,255,.25)'; for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } });
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 20), new THREE.MeshStandardMaterial({ map: gt, roughness: 0.4 })); globe.position.y = 1.02; globe.rotation.z = 0.41; gl.add(globe); gl.userData.globe = globe;
+    const mer = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.012, 8, 48), M.gold); mer.position.y = 1.02; mer.rotation.z = 0.41; gl.add(mer);
+    for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2; const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.78, 6), walnut); leg.position.set(Math.cos(a) * 0.14, 0.38, Math.sin(a) * 0.14); leg.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); gl.add(leg); }
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.05, 0.08, 12), M.gold); cup.position.y = 0.74; gl.add(cup);
+    blob(inside, -24.6, -13.7, 0.4); var globeRef = globe; }
+  // kredens przy tylnej ścianie i popiersie na postumencie
+  { const kp = new Parts(); kp.box(walnut, 4.6, 0.8, 0.48, -20.6, 0.4, -14.62); kp.box(M.gold, 4.62, 0.02, 0.5, -20.6, 0.81, -14.62);
+    for (const dx of [-1.6, 0, 1.6]) kp.box(M.gold, 0.02, 0.2, 0.02, -20.6 + dx + 0.2, 0.45, -14.37);
+    const RK = rng(41); for (let x = -22.6; x < -21.2;) { const w = 0.07 + RK() * 0.05, h = 0.24 + RK() * 0.1; kp.box(RK() < 0.5 ? M.navy : RK() < 0.5 ? M.trim : M.woodDark, w, h, 0.2, x, 0.82 + h / 2, -14.62); x += w + 0.01; }
+    kp.cyl(marble, 0.26, 0.3, 1.1, -17.4, 0.55, -14.1, 24); kp.box(marble, 0.62, 0.06, 0.62, -17.4, 1.13, -14.1);
+    kp.build(inside); blob(inside, -20.6, -14.5, 1.2); blob(inside, -17.4, -14.1, 0.5); }
+  { const bust = []; const sh = new THREE.CapsuleGeometry(0.16, 0.18, 4, 12); sh.rotateZ(Math.PI / 2); sh.scale(1, 0.85, 0.6); sh.translate(0, 1.32, 0); bust.push(sh);
+    bust.push(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 12).translate(0, 1.45, 0)); bust.push(new THREE.SphereGeometry(0.12, 20, 16).scale(1, 1.12, 1.05).translate(0, 1.6, 0.01));
+    bust.push(new THREE.CylinderGeometry(0.12, 0.15, 0.1, 16).translate(0, 1.2, 0));
+    const b = new THREE.Mesh(mergeGeometries(bust.map(g => g.index ? g.toNonIndexed() : g)), marble); b.position.set(-17.4, 0, -14.1); b.rotation.y = 0.5; b.castShadow = true; inside.add(b); }
+  const vase = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.09, 0.02), new THREE.Vector2(0.12, 0.18), new THREE.Vector2(0.06, 0.34), new THREE.Vector2(0.08, 0.4)], 24), new THREE.MeshStandardMaterial({ color: 0x0b305a, roughness: 0.25, metalness: 0.2 })); vase.position.set(-19.2, 0.82, -14.6); inside.add(vase);
+  // kącik rozmów: sofa, fotele, stolik, lampa stojąca
+  { const lp = new Parts();
+    lp.plane(M.rug, 4.8, 3.9, -20.2, 0.011, -5.7, -Math.PI / 2);
+    lp.box(leather, 2.3, 0.42, 0.9, -20.2, 0.21, -4.55); lp.box(leather, 2.3, 0.5, 0.22, -20.2, 0.67, -4.12); for (const dx of [-1.2, 1.2]) lp.box(leather, 0.22, 0.6, 0.9, -20.2 + dx, 0.3, -4.55);
+    lp.cyl(walnut, 0.5, 0.5, 0.05, -20.2, 0.44, -6.3, 28); lp.cyl(M.gold, 0.04, 0.05, 0.42, -20.2, 0.21, -6.3, 8);
+    lp.cyl(M.gold, 0.015, 0.02, 1.6, -22.0, 0.8, -4.3, 8); lp.cyl(M.gold, 0.18, 0.18, 0.02, -22.0, 0.01, -4.3, 16);
+    lp.build(inside);
+    const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.3, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xf4ead4, emissive: 0xffd9a0, emissiveIntensity: 0.6, side: THREE.DoubleSide })); fl.position.set(-22.0, 1.68, -4.3); inside.add(fl);
+    for (const [x, ry] of [[-22.0, Math.PI / 2], [-18.4, -Math.PI / 2]]) { const a = new THREE.Group(); a.position.set(x, 0, -6.3); a.rotation.y = ry; inside.add(a); const ap = new Parts(); ap.box(leather, 0.82, 0.42, 0.8, 0, 0.21, 0); ap.box(leather, 0.82, 0.55, 0.18, 0, 0.7, -0.33); ap.box(leather, 0.14, 0.58, 0.8, -0.41, 0.29, 0); ap.box(leather, 0.14, 0.58, 0.8, 0.41, 0.29, 0); ap.build(a); blob(inside, x, -6.3, 0.6); }
+    blob(inside, -20.2, -4.55, 1.3); blob(inside, -20.2, -6.3, 0.6);
+    seated.push(sit(-18.4, -6.3, -Math.PI / 2, randomLook(RI, { bag: null }), -0.05)); seated.push(sit(-20.6, -4.55, Math.PI, null, -0.05));
+    thing(CUP, -20.0, 0.47, -6.2); thing(CUP, -20.4, 0.47, -6.45);
+  }
 
   // konferencja: krzesła i publiczność (instancje zapieczonych postaci)
   const seats = [];
@@ -813,7 +894,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   // rośliny w salach i holu
   for (const [k, x, z, sc] of [['tree', -8, -2.8, 1], ['tree', -8, -16.4, 1], ['tree', 8, -16.4, 1],
-    ['leafy', -13.2, -14, 1], ['leafy', -13.2, -3, 1], ['tree', -30.6, -14.3, 0.9],
+    ['leafy', -13.2, -14, 1], ['leafy', -13.2, -3, 1], ['tree', -30.8, -2.8, 1.0], ['leafy', -23.6, -14.4, 0.8], ['grass', -15.6, -14.4, 0.8],
     ['leafy', 13.2, -14, 1], ['leafy', 30.8, -3.0, 1], ['tree', 30.8, -14.2, 0.9],
     ['tree', -27.8, -40.8, 1], ['tree', -8.2, -40.8, 1], ['leafy', -30.8, -21.2, 1.1],
     ['leafy', 5.0, -40.8, 1.1], ['tree', 30.8, -40.8, 1], ['leafy', 30.8, -21.2, 1.1], ['grass', 18, -41.4, 1.2],
@@ -942,7 +1023,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
         seated.forEach((m, i) => { m.userData.r ??= m.rotation.y; m.rotation.y = m.userData.r + Math.sin(t * 0.5 + i * 1.7) * 0.12; });
         talkers.forEach((q, i) => (i % 2 === 0 ? q.talk(t, i) : (q.stand(), q.body.rotation.y = Math.sin(t * 0.7 + i) * 0.1)));
         speaker.present(t); speaker.root.rotation.y = 0.3 + Math.sin(t * 0.45) * 0.55;
-        labStand.forEach((q, i) => q.talk(t, i + 3)); teamPresenter.present(t + 2);
+        labStand.forEach((q, i) => q.talk(t, i + 3)); teamPresenter.present(t + 2); gabAssistant.talk(t, 31); globeRef.rotation.y = t * 0.15;
         holoPeople.forEach((q, i) => (i === 1 ? q.talk(t, 20) : (q.stand(), q.body.rotation.y = Math.sin(t * 0.8 + i) * 0.12)));
         holoObj.rotation.y = t * 0.8; holoObj.rotation.x = t * 0.3; holoRing.rotation.z = -t * 0.6; holoRing.position.y = 1.55 + Math.sin(t * 1.6) * 0.06;
         for (let k = 0; k < 6; k++) leds.setColorAt(Math.floor(Math.random() * ledN), ledCol[Math.floor(Math.random() * 4)]); leds.instanceColor.needsUpdate = true; reception.forEach((q, i) => (i ? q.talk(t, 7) : q.stand()));

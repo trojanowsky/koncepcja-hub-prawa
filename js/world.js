@@ -319,61 +319,12 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   // bryła główna z otworem drzwi w ryzalicie
   P.box(M.facade, FW, H, FD, 0, H / 2, -FD / 2);
-  P.box(M.trim, FW + 0.6, 0.6, FD + 0.6, 0, 0.3, -FD / 2);
   P.box(M.facade, RW, H - 5, RZ, 0, 5 + (H - 5) / 2, RZ / 2);            // ryzalit nad parterem
   P.box(M.facade, RW / 2 - 1.6, 5, RZ, -(1.6 + (RW / 2 - 1.6) / 2), 2.5, RZ / 2);
   P.box(M.facade, RW / 2 - 1.6, 5, RZ, (1.6 + (RW / 2 - 1.6) / 2), 2.5, RZ / 2);
-  // boniowanie parteru
-  for (let y = 1.3; y < 5.2; y += 0.72) {
-    for (const s of [-1, 1]) P.box(M.trim, FW / 2 - RW / 2, 0.07, 0.1, s * (RW / 2 + (FW / 2 - RW / 2) / 2), y, 0.04);
-    for (const s of [-1, 1]) P.box(M.trim, RW / 2 - 1.6, 0.07, 0.1, s * (1.6 + (RW / 2 - 1.6) / 2), y, RZ + 0.04);
-  }
-  // gzyms międzykondygnacyjny + loggia z kolumnami
-  for (const s of [-1, 1]) P.box(M.trim, FW / 2 - RW / 2 + 0.2, 0.35, 0.38, s * (RW / 2 + (FW / 2 - RW / 2) / 2), 6, 0.14);
-  P.box(M.trim, RW + 0.6, 0.38, 1.5, 0, 6, RZ + 0.6);
-  // gzyms wieńczący
-  P.box(M.trim, FW + 1.2, 0.5, FD + 1.2, 0, 15.15, -FD / 2);
-  P.box(M.trim, FW + 1.7, 0.22, FD + 1.7, 0, 15.5, -FD / 2);
-  P.box(M.trim, RW + 1.2, 0.5, 2.95, 0, 15.15, 1.47);
-  P.box(M.trim, RW + 1.7, 0.22, 3.3, 0, 15.5, 1.5);
   // dach i świetlik
-  P.box(M.roof, FW - 1, 1.8, FD - 1, 0, 16.5, -FD / 2);
   { const sky = new THREE.MeshStandardMaterial({ color: 0x1b2533, roughness: 0.08, metalness: 0.6, emissive: 0xffd9a0, emissiveIntensity: 0.22 });
     P.box(sky, 12, 0.7, 9, 0, 17.75, -9.5); for (let x = -6; x <= 6; x += 1.5) P.box(M.mullion, 0.06, 0.74, 9.02, x, 17.75, -9.5); }
-  // kolumny
-  for (const x of [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]) {
-    const z = 2.35;
-    P.box(M.trim, 1.1, 0.35, 1.1, x, 6.36, z);
-    P.cyl(M.trim, 0.41, 0.47, 7.9, x, 10.48, z, 24);
-    P.box(M.trim, 1.02, 0.34, 1.02, x, 14.6, z);
-    P.box(M.trim, 1.15, 0.12, 1.15, x, 14.83, z);
-  }
-  // okna
-  const windowAt = (x, y, w, h, z, hood) => {
-    const lit = R(); const mat = lit < 0.5 ? M.lit : lit < 0.72 ? M.dim : M.glassDark;
-    P.plane(mat, w, h, x, y, z + 0.01);
-    P.box(M.mullion, 0.05, h, 0.04, x, y, z + 0.03);
-    P.box(M.mullion, w, 0.05, 0.04, x, y + h * 0.2, z + 0.03);
-    P.box(M.trim, w + 0.36, 0.16, 0.16, x, y + h / 2 + 0.08, z + 0.08);
-    P.box(M.trim, 0.16, h, 0.16, x - w / 2 - 0.08, y, z + 0.08);
-    P.box(M.trim, 0.16, h, 0.16, x + w / 2 + 0.08, y, z + 0.08);
-    P.box(M.trim, w + 0.5, 0.14, 0.3, x, y - h / 2 - 0.07, z + 0.13);
-    if (hood) { P.box(M.trim, w + 0.7, 0.18, 0.4, x, y + h / 2 + 0.42, z + 0.18); P.box(M.trim, w + 0.36, 0.1, 0.28, x, y + h / 2 + 0.56, z + 0.13); }
-  };
-  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) {
-    const x = s * (11.4 + i * 2.95);
-    windowAt(x, 3.35, 1.45, 2.5, 0, false);
-    windowAt(x, 9.0, 1.55, 3.1, 0, true);
-    windowAt(x, 12.9, 1.45, 2.2, 0, false);
-  }
-  for (const x of [-6.4, -3.6, 3.6, 6.4]) windowAt(x, 3.1, 1.35, 2.4, RZ, false);
-  for (const x of [-6, -3, 0, 3, 6]) { windowAt(x, 9.0, 1.5, 3.1, RZ, true); windowAt(x, 12.9, 1.4, 2.2, RZ, false); }
-  // portal drzwi
-  P.box(M.trim, 0.45, 5.0, 0.42, -2.05, 2.5, RZ + 0.2);
-  P.box(M.trim, 0.45, 5.0, 0.42, 2.05, 2.5, RZ + 0.2);
-  P.box(M.trim, 4.9, 0.45, 0.5, 0, 5.2, RZ + 0.24);
-  // schody
-  for (let i = 0; i < 4; i++) { const d = 0.45 * (4 - i); P.box(M.trim, 8.4 - i * 0.5, 0.17, d, 0, 0.085 + i * 0.17, RZ + d / 2); }
   // plac, drzewa, latarnie
   P.plane(M.plaza, 80, 34, 0, 0.012, 18, -Math.PI / 2);
   const trees = [[-34, 8], [-38, -5], [-36, -17], [34, 8], [38, -5], [36, -17], [-31, 27], [-15, 31], [-46, 18], [44, 2], [-24, 38]];
@@ -432,9 +383,6 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   }
   // tympanon i medalion
   const tri = (w, h) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.closePath(); return sh; };
-  const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(tri(RW + 1.4, 3.6), { depth: 0.8, bevelEnabled: false }), M.trim);
-  ped.position.set(0, 15.6, 2.15); ped.castShadow = true; outside.add(ped);
-  const tym = new THREE.Mesh(new THREE.ShapeGeometry(tri(RW - 2.4, 2.6)), M.facade); tym.position.set(0, 15.95, 2.96); outside.add(tym);
   const medal = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.07, 12, 48), M.gold); medal.position.set(0, 16.85, 3.0); outside.add(medal);
 
   // zieleń przed budynkiem: drzewa, żywopłoty, trawniki, rabaty
@@ -1415,7 +1363,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   // AO tylko we wnętrzach; w Safari wyłączone (na płaskim terenie daje błędne piksele)
   let aoWanted = !/[?&]ao=0/.test(location.search) && !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
   if (!mobile) {
-    composer = new EffectComposer(renderer);
+    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: saver ? 2 : 4 }));   // MSAA: bez tego drobne detale migoczą
     composer.addPass(new RenderPass(scene, camera));
     ao = new GTAOPass(scene, camera, 1024, 1024);
     ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.2, thickness: 1.2, scale: 1 });

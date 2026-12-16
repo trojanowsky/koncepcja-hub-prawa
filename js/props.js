@@ -71,7 +71,7 @@ export function glowBulbs(o, color = 0xffd28a) {
   o.traverse(m => {
     if (!m.isMesh) return;
     const n = m.material.name || '';
-    if (/_bulb$/.test(n)) { m.material = m.material.clone(); m.material.emissive = new THREE.Color(color); m.material.emissiveIntensity = 4; m.castShadow = false; }
-    else if (/_glass$/.test(n)) { m.material = m.material.clone(); m.material.emissive = new THREE.Color(color); m.material.emissiveIntensity = 0.9; m.castShadow = false; }
+    if (/_bulb$/.test(n)) { m.material = m.material.clone(); m.material.emissive = new THREE.Color(color); m.material.emissiveIntensity = 2.2; m.castShadow = false; }
+    else if (/_glass$/.test(n)) { m.material = m.material.clone(); m.material.emissive = new THREE.Color(color); m.material.emissiveIntensity = 0.45; m.castShadow = false; }
   });
 }

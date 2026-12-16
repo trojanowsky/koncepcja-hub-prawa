@@ -1,6 +1,6 @@
 // Makieta 3D: klasycystyczna fasada (prawo) i nowoczesne wnętrze (technologia).
 import * as THREE from 'three';
-import { place, glowBulbs, setLite, instances } from './props.js?v=6';
+import { place, glowBulbs, setLite, instances } from './props.js?v=7';
 import { loadCrowd, animate } from './crowd.js?v=1';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -9,6 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { makePerson, bakePerson, randomLook, plantGeo, furnitureGeo, tint as tintGeo, PERSON_MAT, PLANT_MAT } from './people.js?v=13';
 
@@ -1431,7 +1432,13 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     ao = new GTAOPass(scene, camera, 1024, 1024);
     ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.2, thickness: 1.2, scale: 1 });
     ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-    ao.blendIntensity = 0.85; composer.addPass(ao); if (/[?&]ao=0/.test(location.search)) ao.enabled = false;
+    ao.blendIntensity = 0.85; composer.addPass(ao);
+    // Safari: pojedyncze piksele NaN/Inf (np. z bardzo jasnych żarówek) rozmazują się w poświacie w czarne pasy — czyścimy je przed bloomem
+    composer.addPass(new ShaderPass({
+      uniforms: { tDiffuse: { value: null } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); bool bad = !(c.r == c.r) || !(c.g == c.g) || !(c.b == c.b) || !(c.a == c.a) || c.r > 6e4 || c.g > 6e4 || c.b > 6e4; if (bad) c = vec4(0.0, 0.0, 0.0, 1.0); gl_FragColor = vec4(clamp(c.rgb, 0.0, 40.0), c.a); }',
+    })); if (/[?&]ao=0/.test(location.search)) ao.enabled = false;
     bloom = new UnrealBloomPass(new THREE.Vector2(1024, 1024), 0.6, 0.55, 0.85);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());

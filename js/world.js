@@ -1429,6 +1429,9 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     const fDoor = ax < 4 && y < 7 ? 1 - Math.abs(z - 0.6) / 2.2 : 0;
     const fRoof = ax < 10.5 && z < 0 && z > -19 ? 1 - Math.abs(y - 15.6) / 2.4 : 0;
     const flash = Math.pow(clamp(Math.max(fDoor, fRoof)), 1.4);
+    if (!warmDoor && isInside === false && fDoor > 0.8 && !warmIdle) { warmDoor = true; warm(true); }   // tylko gdy nie zdążyło się przygotować w spoczynku
+    // pełne przygotowanie wnętrza, gdy użytkownik stoi przed budynkiem i nie przewija (wtedy wejście jest już płynne)
+    if (warmIdle < 2 && isInside === false && uCur < 1.2 && t > (warmIdle ? 22 : 8) && performance.now() - lastMove > 1800) { warmIdle++; warm(true); }   // reszta przygotowań pod najjaśniejszym błyskiem drzwi
     if (flashEl) flashEl.style.opacity = flash.toFixed(3);
 
     const open = smooth(0.6, 2.1, uCur);
@@ -1487,11 +1490,35 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
 
   resize();
   setInside(false);
-  renderer.compile(scene, camera);
+  // Rozgrzewka: shadery (osobno z otoczeniem wnętrza i zewnętrza), tekstury i geometria wnętrza przygotowane zawczasu,
+  // żeby przejście przez drzwi nie zacinało się na kompilacji i wysyłaniu danych do karty graficznej.
+  const warmRT = new THREE.WebGLRenderTarget(4, 4), warmedTex = new WeakSet();
+  function warm(full) {
+    const iv = inside.visible, ov = outside.visible, env = scene.environment, envI = scene.environmentIntensity;
+    try {
+      for (const [grp, envX] of [[inside, envIn], [outside, envOut || envIn]]) {
+        inside.visible = grp === inside; outside.visible = grp === outside; scene.environment = envX;
+        if (full) renderer.compile(scene, camera); else renderer.compileAsync(scene, camera).catch(() => {});   // w tle: bez blokowania klatki
+        if (full) {
+          const fc = []; grp.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine) && o.frustumCulled) { o.frustumCulled = false; fc.push(o); } });
+          renderer.setRenderTarget(warmRT); renderer.render(scene, camera); renderer.setRenderTarget(null);
+          // efekt AO działa tylko we wnętrzu: jego shadery i bufory też przygotowujemy zawczasu (pod ekranem ładowania / błyskiem drzwi)
+          if (grp === inside && composer && ao && aoWanted && !ao.enabled) { ao.enabled = true; composer.render(); ao.enabled = false; }
+          fc.forEach(o => { o.frustumCulled = true; });
+        }
+      }
+      scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (t && t.isTexture && !warmedTex.has(t) && t.image) { renderer.initTexture(t); warmedTex.add(t); } } });
+    } catch (e) { /* rozgrzewka jest tylko optymalizacją */ }
+    inside.visible = iv; outside.visible = ov; scene.environment = env; scene.environmentIntensity = envI;
+  }
+  window.CPNT_DEBUG.warm = warm;
+  warm(true);
+  let warmDoor = false, warmIdle = 0, lastMove = performance.now();
+  for (let k = 1; k <= 12; k++) setTimeout(() => { if (isInside === false) warm(false); }, k * 3500);
   frame();
 
   return {
-    setProgress(u) { uTarget = clamp(u, 0, N); },
+    setProgress(u) { if (Math.abs(u - uTarget) > 1e-4) lastMove = performance.now(); uTarget = clamp(u, 0, N); },
     jump(u) { uTarget = uCur = clamp(u, 0, N); },
     setPointer(x, y) { ptrX = x; ptrY = y; },
     setShift(x, y) { shift = { x, y }; applyShift(); },

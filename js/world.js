@@ -1,5 +1,6 @@
 // Makieta 3D: klasycystyczna fasada (prawo) i nowoczesne wnętrze (technologia).
 import * as THREE from 'three';
+import { place } from './props.js?v=1';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -548,9 +549,9 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   for (const [r1, r2] of [[2.9, 3.0], [4.4, 4.45]]) { const ring = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 96), M.gold); ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.015, -10); inside.add(ring); }
   for (let k = 0; k < 16; k++) { const ray = new THREE.Mesh(new THREE.PlaneGeometry(k % 2 ? 0.03 : 0.06, 1.4), M.gold); ray.rotation.x = -Math.PI / 2; ray.rotation.z = (k / 16) * Math.PI * 2; const a = (k / 16) * Math.PI * 2; ray.position.set(Math.sin(a) * 3.72, 0.016, -10 - Math.cos(a) * 3.72); ray.rotation.order = 'YXZ'; ray.rotation.set(-Math.PI / 2, 0, 0); ray.rotateZ(-a); inside.add(ray); }
   const roomFloor = (tex, w, d, x, z, rx, ry, rough) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: tiled(tex.clone(), rx, ry), roughness: rough })); m.material.map.needsUpdate = true; m.rotation.x = -Math.PI / 2; m.position.set(x, 0.006, z); m.receiveShadow = true; inside.add(m); return m; };
-  roomFloor(planks, 19.9, 13, -21.95, -8.5, 19.9 / 4, 13 / 4, 0.55);
-  roomFloor(planks, 19.9, 13, 21.95, -8.5, 19.9 / 4, 13 / 4, 0.55);
-  roomFloor(carpet, 27.9, 22, -17.95, -31, 27.9 / 2, 22 / 2, 0.95);
+  const gabFloor = roomFloor(planks, 19.9, 13, -21.95, -8.5, 19.9 / 4, 13 / 4, 0.55);
+  const teamFloor = roomFloor(planks, 19.9, 13, 21.95, -8.5, 19.9 / 4, 13 / 4, 0.55);
+  const confFloor = roomFloor(carpet, 27.9, 22, -17.95, -31, 27.9 / 2, 22 / 2, 0.95);
   const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 5.6), M.gold); strip.rotation.x = -Math.PI / 2; strip.position.set(0, 0.015, -2.5); inside.add(strip);
 
   // waga (rzeźba w atrium) — nawiązanie do logo CPNT; każdy element połączony z sąsiednim
@@ -752,8 +753,45 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   { const bust = []; const sh = new THREE.CapsuleGeometry(0.16, 0.18, 4, 12); sh.rotateZ(Math.PI / 2); sh.scale(1, 0.85, 0.6); sh.translate(0, 1.32, 0); bust.push(sh);
     bust.push(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 12).translate(0, 1.45, 0)); bust.push(new THREE.SphereGeometry(0.12, 20, 16).scale(1, 1.12, 1.05).translate(0, 1.6, 0.01));
     bust.push(new THREE.CylinderGeometry(0.12, 0.15, 0.1, 16).translate(0, 1.2, 0));
-    const b = new THREE.Mesh(mergeGeometries(bust.map(g => g.index ? g.toNonIndexed() : g)), marble); b.position.set(-17.4, 0, -14.1); b.rotation.y = 0.5; b.castShadow = true; inside.add(b); }
+    const b = new THREE.Mesh(mergeGeometries(bust.map(g => g.index ? g.toNonIndexed() : g)), marble); b.position.set(-17.4, 0, -14.1); b.rotation.y = 0.5; b.castShadow = true; inside.add(b); var bustProc = b; }
   const vase = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.09, 0.02), new THREE.Vector2(0.12, 0.18), new THREE.Vector2(0.06, 0.34), new THREE.Vector2(0.08, 0.4)], 24), new THREE.MeshStandardMaterial({ color: 0x0b305a, roughness: 0.25, metalness: 0.2 })); vase.position.set(-19.2, 0.82, -14.6); inside.add(vase);
+  // tekstury PBR CC0 (Poly Haven, ambientCG): podmieniają tekstury z canvasa dopiero po wczytaniu
+  {
+    const TL = new THREE.TextureLoader(), TB = new URL('../assets/textures/', import.meta.url);
+    const pbr = (mats, slug, rx, ry, { color = 0xffffff, rough = null, normal = 1 } = {}) => {
+      const ld = (suf, srgb) => TL.loadAsync(new URL(`${slug}/${slug}_${suf}.jpg`, TB).href).then(t => { tiled(t, rx, ry); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; });
+      Promise.all([ld('diff', true), ld('nor_gl'), ld('rough')]).then(([map, nor, rgh]) => {
+        for (const m of [].concat(mats)) {
+          m.map = map; m.normalMap = nor; m.normalScale.set(normal, normal); m.roughnessMap = rgh; m.color.set(color);
+          if (rough !== null) m.roughness = rough; m.needsUpdate = true;
+        }
+      }, e => console.warn('tekstura CC0:', slug, e));
+    };
+    pbr(M.floor, 'Terrazzo019L', 64 / 1.3, 44 / 1.3, { rough: 0.9, normal: 0.5 });
+    pbr(M.plaza, 'PavingStones133', 80 / 2.2, 34 / 2.2, { color: 0x7d8594, rough: 1 });
+    pbr([gabFloor.material, teamFloor.material], 'herringbone_parquet', 19.9 / 3.0, 13 / 3.0, { rough: 0.85, normal: 0.6 });
+    pbr(confFloor.material, 'Carpet012', 27.9 / 1.6, 22 / 1.6, { rough: 1 });
+    if (!mobile) {
+      pbr(walnut, 'smoked_walnut_veneer', 1, 1, { color: 0x7a5038, rough: 0.9, normal: 0.5 });
+      pbr(leather, 'brown_leather', 1.5, 1.5, { color: 0xb08a78, rough: 1, normal: 0.7 });
+      pbr(marble, 'Marble012', 1, 1, { rough: 1, normal: 0.4 });
+    }
+  }
+  // modele CC0 z Poly Haven: ładują się w tle, proceduralne zamienniki znikają dopiero po wczytaniu
+  {
+    const sh = !mobile, warn = e => console.warn('model CC0:', e);
+    place(inside, 'marble_bust_01', { x: -17.4, y: 1.16, z: -14.1, ry: 0.35, s: 1.25, shadow: sh }).then(() => { bustProc.visible = false; }, warn);
+    place(inside, 'ceramic_vase_01', { x: -19.2, y: 0.82, z: -14.6, s: 1.0, shadow: sh }).then(() => { vase.visible = false; }, warn);
+    place(inside, 'potted_plant_04', { x: -20.4, y: 0.82, z: -14.6, s: 1.3, shadow: sh }).catch(warn);
+    place(inside, 'standing_picture_frame_01', { x: -27.7, y: 0.82, z: -10.35, ry: Math.PI + 0.5, s: 1.1, shadow: sh }).catch(warn);
+    place(inside, 'Chandelier_02', { x: -20.2, z: -5.5, top: 6.4, s: 1.5, shadow: false }).then(() => {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.0, 6), M.gold); rod.position.set(-20.2, 6.9, -5.5); inside.add(rod);
+    }, warn);
+    place(inside, 'mid_century_lounge_chair', { x: -30.1, z: -5.4, ry: Math.PI / 2 + 0.5, s: 1.0, shadow: sh }).catch(warn);
+    place(inside, 'side_table_01', { x: -30.45, z: -6.55, s: 1.0, shadow: sh }).catch(warn);
+    place(inside, 'potted_plant_02', { x: -23.3, z: -14.25, s: 1.55, shadow: sh }).catch(warn);
+    if (!mobile) place(inside, 'potted_plant_02', { x: 29.9, z: -1.9, ry: 1.2, s: 1.45, shadow: sh }).catch(warn);
+  }
   // kącik rozmów: sofa, fotele, stolik, lampa stojąca
   { const lp = new Parts();
     lp.plane(M.rug, 4.8, 3.9, -20.2, 0.011, -5.7, -Math.PI / 2);

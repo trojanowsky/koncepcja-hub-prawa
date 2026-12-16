@@ -479,7 +479,7 @@ export function build(ctx) {
       arrow(g, 70, 90, 70, 'right');
     });
     const exitMat = new THREE.MeshBasicMaterial({ map: exitTex, color: new THREE.Color(1.25, 1.25, 1.25) });
-    for (const [x, y, z, ry] of [[0, 5.95, -0.03, PI], [-31.97, 2.9, -17.5, PI / 2], [31.97, 2.9, -17.5, -PI / 2], [0, 2.9, -41.97, 0], [-11.0, FL + 3.0, -0.03, PI], [11.0, FL + 3.0, -0.03, PI]]) {
+    for (const [x, y, z, ry] of [[0, 5.95, -0.03, PI], [-31.97, 2.9, -17.5, PI / 2], [31.97, 2.9, -17.5, -PI / 2], [0, 6.35, -41.78, 0], [-11.0, FL + 3.0, -0.03, PI], [11.0, FL + 3.0, -0.03, PI]]) {
       panel(exitMat, 0.5, 0.25, x, y, z, ry);
       const dx = Math.sin(ry) * -0.02, dz = Math.cos(ry) * -0.02;
       P.box(M.trim, Math.abs(Math.cos(ry)) * 0.52 + 0.03, 0.27, Math.abs(Math.sin(ry)) * 0.52 + 0.03, x + dx, y, z + dz);

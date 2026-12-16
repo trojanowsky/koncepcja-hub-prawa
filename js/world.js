@@ -176,7 +176,7 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   loadCrowd(mobile);
   if (mobile) setLite(['street_lamp_01', 'GreenChair_01', 'WoodenChair_01', 'Sofa_01', 'sofa_02', 'modern_arm_chair_01', 'modern_coffee_table_01', 'coffee_table_round_01', 'CoffeeCart_01']);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.5));   // Retina 2× podwajało pamięć buforów (Safari przeładowywał stronę)
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = !mobile;
@@ -635,8 +635,8 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
   outside.add(stars);
   // fotograficzne tło: nocne niebo nad miastem i zabudowa na horyzoncie (Poly Haven „Zwinger Night”, CC0)
   let bgOut = null;
-  TL.loadAsync(new URL(`../assets/hdri/zwinger_night_${mobile ? 4 : 8}k_tonemapped.jpg`, import.meta.url).href).then(t => {
-    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; bgOut = t;
+  TL.loadAsync(new URL(`../assets/hdri/zwinger_night_4k_tonemapped.jpg`, import.meta.url).href).then(t => {
+    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; bgOut = t;
     sky.visible = false; stars.visible = false;
     try { if (isInside === false) { scene.background = bgOut; scene.fog.color.copy(BG_FOG); } } catch (e) { /* scena jeszcze się buduje */ }
   }, e => console.warn('tło CC0:', e));
@@ -1384,14 +1384,14 @@ export async function createWorld(canvas, { mobile = false, onHotspots, onState 
     LAPTOP, CUP, walnut, leather, greenLeather, marble, animate, crowdIn, walk, makePath,
     onTick: f => modTicks.push(f),
   };
-  const ROOM_MODULES = ['facade', 'interior', 'lab', 'reception', 'greenery', 'plaza'];
+  const ROOM_MODULES = ['facade', 'interior', 'lab', 'reception', 'greenery', 'plaza', 'corridor'];
   await Promise.all(ROOM_MODULES.map(n => import(`./rooms/${n}.js?v=${window.CPNT_V || 1}`)
     .then(m => m.build(ctx)).catch(e => console.warn('moduł', n, e))));
 
   // światła wnętrza
   inside.add(new THREE.HemisphereLight(0xfffaf0, 0xcfc4b0, 1.05));
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.6); sun.position.set(16, 40, 8); sun.target.position.set(0, 0, -20);
-  sun.castShadow = !mobile; sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.02;
+  sun.castShadow = !mobile; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 30, bottom: -30, near: 5, far: 120 }); sun.shadow.bias = -0.0004;
   inside.add(sun, sun.target);
   const labLight = new THREE.PointLight(0x8fb8ff, 45, 16, 2); labLight.position.set(18, 4.2, -31); inside.add(labLight);

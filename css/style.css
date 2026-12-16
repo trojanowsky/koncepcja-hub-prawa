@@ -344,3 +344,15 @@ body.flat .scene-hero .panel-clear::before{display:none}
 #loader.done{pointer-events:none}
 body{overflow-x:clip}
 html{overflow-x:clip}
+
+/* listy z prawdziwymi danymi: zadania z Regulaminu, publikacje, sekretariat */
+.tasks{margin:6px 0 4px;padding-left:22px;color:var(--muted);font-size:.92rem;display:grid;gap:4px}
+.tasks li::marker{color:var(--gold);font-weight:700}
+.pubs{list-style:none;margin:10px 0;padding:0;display:grid;gap:10px}
+.pubs li{padding-left:14px;border-left:2px solid var(--gold-2);font-size:.9rem;color:var(--muted)}
+.pubs b{display:block;color:var(--navy);font-weight:600;font-family:var(--serif);font-size:1rem;line-height:1.3}
+.pubs span{font-size:.8rem}
+.k-lead{margin:-2px 0 8px}
+.k-sec{font-size:.82rem!important;margin:8px 0 0}
+.k-sec b{color:var(--navy);margin-right:4px}
+.doc a,.pubs a,.fine a{color:var(--gold);text-decoration:underline}
